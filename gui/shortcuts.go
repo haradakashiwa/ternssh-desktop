@@ -31,6 +31,7 @@ var shortcutActions = []shortcutAction{
 	{id: "prevTab", label: locales.ShortcutPrevTab, mac: "Shift+Super+[", other: "Ctrl+Shift+Tab", do: func(m *Model) { m.cycleSession(-1) }},
 	{id: "nextSite", label: locales.ShortcutNextSite, mac: "Alt+Super+Right", other: "Ctrl+Shift+PageDown", do: func(m *Model) { m.cycleSite(1) }},
 	{id: "prevSite", label: locales.ShortcutPrevSite, mac: "Alt+Super+Left", other: "Ctrl+Shift+PageUp", do: func(m *Model) { m.cycleSite(-1) }},
+	{id: "toggleSidebar", label: locales.ShortcutToggleSidebar, mac: "Super+B", other: "Ctrl+Shift+B", do: (*Model).toggleSidebar},
 }
 
 // settingsShortcut opens the settings, as is the system's custom: it is

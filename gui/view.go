@@ -36,7 +36,9 @@ func (m *Model) View(c *ui.Context) {
 		m.titleBar(c)
 		s := m.current()
 		ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
-			m.sidebar(c, s)
+			if !m.sidebarHidden() {
+				m.sidebar(c, s)
+			}
 			m.workspace(c, s)
 		})
 	})
@@ -61,6 +63,19 @@ func (m *Model) titleBar(c *ui.Context) {
 	pad := float32(titleBarHeight-siteTabHeight) / 2
 	ui.Row(c).MinHeight(titleBarHeight).Shrink(0).AlignItems(ui.Start).Gap(6).
 		Padding(pad, tb.Right+12, pad, tb.Left+12).DragWindow().Children(func() {
+		ui.Row(c).Height(siteTabHeight).Shrink(0).AlignItems(ui.Center).Children(func() {
+			label := locales.ViewHideSidebar()
+			if m.sidebarHidden() {
+				label = locales.ViewShowSidebar()
+			}
+			b := iconButton(c, sidebarIcon, label)
+			if key := m.shortcutLabel("toggleSidebar"); key != "" {
+				b.Tooltip(label + "  " + key)
+			}
+			if b.Clicked() {
+				m.toggleSidebar()
+			}
+		})
 		ui.Row(c).Wrap().Gap(4).AlignItems(ui.Center).MinWidth(0).Shrink(1).Children(func() {
 			for i, s := range m.sites {
 				m.siteTab(c, i, s)
@@ -180,6 +195,18 @@ func (m *Model) moveSite(from, to int) {
 	m.sites[from], m.sites[to] = m.sites[to], s
 	m.store.MoveSite(s.site.ID, to-1)
 	m.active = m.indexOf(cur)
+}
+
+func (m *Model) sidebarHidden() bool { return m.store.Settings().HideSidebar }
+
+// toggleSidebar hides the sidebar, or shows it again; the window
+// remembers which.
+func (m *Model) toggleSidebar() {
+	st := m.store.Settings()
+	st.HideSidebar = !st.HideSidebar
+	if err := m.store.SetSettings(st); err != nil {
+		m.notify(locales.SettingsErrSave(err.Error()))
+	}
 }
 
 // sidebar lists the servers of the tab.
@@ -508,7 +535,11 @@ func (m *Model) localRow(c *ui.Context, s *siteState, srv store.Server, parent s
 // workspace shows the terminals of the site.
 func (m *Model) workspace(c *ui.Context, s *siteState) {
 	t := c.Theme()
-	pane := ui.Column(c).Grow(1).MinWidth(0).Margin(0, 10, 10, 0).Radius(14).Clip().
+	left := float32(0)
+	if m.sidebarHidden() {
+		left = 10 // the sidebar's padding made the gap
+	}
+	pane := ui.Column(c).Grow(1).MinWidth(0).Margin(0, 10, 10, left).Radius(14).Clip().
 		Background(frost(c, 0.75)).Border(1, hairline(c)).Shadow(0, 2, 12, 0, ui.RGBA(0, 0, 0, 0.06))
 	pane.Children(func() {
 		if len(s.sessions) == 0 {

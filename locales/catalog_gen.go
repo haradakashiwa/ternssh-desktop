@@ -2750,6 +2750,16 @@ func (msgs Messages) ShortcutPrevTab() string {
 	return Catalog.Format(msgs.locale, "shortcutPrevTab", nil)
 }
 
+// ShortcutToggleSidebar says "Show or Hide Sidebar"
+// in the language the app shows.
+func ShortcutToggleSidebar() string { return In(i18n.Locale()).ShortcutToggleSidebar() }
+
+// ShortcutToggleSidebar says "Show or Hide Sidebar"
+// in the language of msgs.
+func (msgs Messages) ShortcutToggleSidebar() string {
+	return Catalog.Format(msgs.locale, "shortcutToggleSidebar", nil)
+}
+
 // ShortcutReset says "Restore Defaults"
 // in the language the app shows.
 func ShortcutReset() string { return In(i18n.Locale()).ShortcutReset() }
@@ -4116,6 +4126,16 @@ func (msgs Messages) ViewResetHostKey() string {
 	return Catalog.Format(msgs.locale, "viewResetHostKey", nil)
 }
 
+// ViewHideSidebar says "Hide Sidebar"
+// in the language the app shows.
+func ViewHideSidebar() string { return In(i18n.Locale()).ViewHideSidebar() }
+
+// ViewHideSidebar says "Hide Sidebar"
+// in the language of msgs.
+func (msgs Messages) ViewHideSidebar() string {
+	return Catalog.Format(msgs.locale, "viewHideSidebar", nil)
+}
+
 // ViewSearch says "Search"
 // in the language the app shows.
 //
@@ -4140,6 +4160,16 @@ func ViewSearchEmpty(query string) string { return In(i18n.Locale()).ViewSearchE
 // in the language of msgs.
 func (msgs Messages) ViewSearchEmpty(query string) string {
 	return Catalog.Format(msgs.locale, "viewSearchEmpty", map[string]any{"query": query})
+}
+
+// ViewShowSidebar says "Show Sidebar"
+// in the language the app shows.
+func ViewShowSidebar() string { return In(i18n.Locale()).ViewShowSidebar() }
+
+// ViewShowSidebar says "Show Sidebar"
+// in the language of msgs.
+func (msgs Messages) ViewShowSidebar() string {
+	return Catalog.Format(msgs.locale, "viewShowSidebar", nil)
 }
 
 // ViewSettings says "Settings"

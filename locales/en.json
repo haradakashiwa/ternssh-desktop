@@ -431,6 +431,7 @@
   "shortcutNextTab": "Next Terminal",
   "shortcutPrevSite": "Previous Site",
   "shortcutPrevTab": "Previous Terminal",
+  "shortcutToggleSidebar": "Show or Hide Sidebar",
   "shortcutReset": "Restore Defaults",
   "shortcutSettingsHint": "{shortcut} opens the settings. Click a shortcut, then press the keys; Backspace clears it.",
   "siteAccessCanceled": "Sign-in to Cloudflare Access was canceled",
@@ -656,11 +657,13 @@
     "description": "The button that opens a local terminal again after its shell ended."
   },
   "viewResetHostKey": "Reset Host Key",
+  "viewHideSidebar": "Hide Sidebar",
   "viewSearch": "Search",
   "@viewSearch": {
     "description": "Placeholder of the field at the top of the sidebar that filters its servers, terminals and groups."
   },
   "viewSearchEmpty": "Nothing matches “{query}”",
+  "viewShowSidebar": "Show Sidebar",
   "viewSettings": "Settings",
   "@viewSettings": {
     "description": "The button in the title bar that opens the settings."

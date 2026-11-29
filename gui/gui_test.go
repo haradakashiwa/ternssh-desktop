@@ -167,6 +167,25 @@ func TestTabsSwitchSites(t *testing.T) {
 	}
 }
 
+func TestToggleSidebar(t *testing.T) {
+	m, st := testModel(t)
+	withSites(t, m, st)
+	tt := ui.NewTester(m.View, 1100, 700)
+	if err := tt.Click("隐藏侧边栏"); err != nil {
+		t.Fatal(err)
+	}
+	if !st.Settings().HideSidebar || tt.HasText("web-01") {
+		t.Errorf("the sidebar is not hidden: %q", tt.Texts())
+	}
+	snapshot(t, tt, "sidebar-hidden")
+	if err := tt.Click("显示侧边栏"); err != nil {
+		t.Fatal(err)
+	}
+	if st.Settings().HideSidebar || !tt.HasText("web-01") {
+		t.Errorf("the sidebar is not shown again: %q", tt.Texts())
+	}
+}
+
 func TestOpenSessions(t *testing.T) {
 	m, st := testModel(t)
 	withSites(t, m, st)

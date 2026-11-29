@@ -6,7 +6,7 @@
 
 const T = {
   en: {
-    search: "Search", refresh: "Refresh", loading: "Loading…", noItems: "Nothing here yet",
+    search: "Search", refresh: "Refresh", loading: "Loading…", noItems: "Nothing here yet", sidebar: "Show or Hide Sidebar",
     noTerminals: "No terminals open", noTerminalsHint: "Choose a server or terminal on the left: it opens here and in the app.",
     close: "Close", reconnect: "Reconnect", offline: "Disconnected from the app, reconnecting…",
     online: "Connected to the app", shownInApp: "shown in the app", notReady: "The terminal is not connected",
@@ -18,7 +18,7 @@ const T = {
     pasted: "Pasted {n} into the terminal", pastedOne: "Pasted {name} into the terminal",
   },
   zh: {
-    search: "搜索", refresh: "刷新", loading: "正在加载…", noItems: "这里还没有内容",
+    search: "搜索", refresh: "刷新", loading: "正在加载…", noItems: "这里还没有内容", sidebar: "显示或隐藏侧边栏",
     noTerminals: "没有打开的终端", noTerminalsHint: "在左侧选择服务器或终端：它会在这里和应用中同时打开。",
     close: "关闭", reconnect: "重新连接", offline: "与应用的连接已断开，正在重连…",
     online: "已连接到应用", shownInApp: "应用中正在显示", notReady: "终端未连接",
@@ -754,10 +754,24 @@ $("search").addEventListener("input", (e) => {
   if (state) render();
 });
 $("refresh").onclick = () => act("refresh", { tab: view.tab });
-$("menu").onclick = () => document.body.classList.toggle("side-open");
+// The menu button slides the sidebar over a phone's page, and hides or
+// shows it on a wider one, as the page remembers.
+const narrow = matchMedia("(max-width: 760px)");
+document.body.classList.toggle("side-hidden", localStorage.getItem("sideHidden") === "1");
+$("menu").onclick = () => {
+  if (narrow.matches) {
+    document.body.classList.toggle("side-open");
+    return;
+  }
+  const hidden = document.body.classList.toggle("side-hidden");
+  localStorage.setItem("sideHidden", hidden ? "1" : "0");
+  fit();
+};
 
 $("refresh").append(icon("refresh", 14));
 $("menu").append(icon("menu", 16));
+$("menu").title = t("sidebar");
+$("menu").setAttribute("aria-label", t("sidebar"));
 $("searchBox").prepend(icon("search", 13, "muted"));
 
 connect();

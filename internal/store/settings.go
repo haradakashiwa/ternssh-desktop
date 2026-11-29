@@ -18,6 +18,9 @@ type Settings struct {
 	// CommandTarget is where a quick command clicked is sent:
 	// CommandTargetCurrent, CommandTargetAll or CommandTargetAsk.
 	CommandTarget string `json:"commandTarget,omitempty"`
+	// HideSidebar hides the window's sidebar, for the terminals to have
+	// its width.
+	HideSidebar bool `json:"hideSidebar,omitempty"`
 	// Web is the web app the app serves.
 	Web Web `json:"web"`
 }

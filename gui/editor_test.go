@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	code "github.com/egoist/mygo/ui/editor"
 
 	"ternssh-desktop/internal/sshconn"
 	"ternssh-desktop/internal/store"
@@ -68,7 +69,7 @@ func TestEditor(t *testing.T) {
 	}
 
 	// Edited, it is dirty until saved, with its CRLF and its mode.
-	e.buf.Replace(7, 9, "8080")
+	e.buf.Edit(code.Edit{Start: 7, End: 9, Text: "8080"})
 	if !e.Dirty() {
 		t.Fatal("not dirty")
 	}
@@ -90,7 +91,7 @@ func TestEditor(t *testing.T) {
 	// Changed by another program since: it asks before overwriting.
 	time.Sleep(10 * time.Millisecond)
 	os.WriteFile(p, []byte("changed elsewhere\n"), 0o600)
-	e.buf.Replace(0, 0, "# ")
+	e.buf.Edit(code.Edit{Start: 0, End: 0, Text: "# "})
 	e.save(false)
 	w.apply(func() bool { return !e.saving })
 	if !e.conflict {
@@ -106,7 +107,7 @@ func TestEditor(t *testing.T) {
 	}
 
 	// Closing with changes asks, and saves when told to.
-	e.buf.Replace(0, 2, "")
+	e.buf.Edit(code.Edit{Start: 0, End: 2, Text: ""})
 	if e.CanClose() || !e.closeAsk {
 		t.Fatal("closes with changes")
 	}
@@ -181,7 +182,7 @@ func TestOpenEditor(t *testing.T) {
 		t.Fatalf("title %q, text %q", e.Title, e.buf.String())
 	}
 	// Quitting waits for changes to be saved.
-	e.buf.Replace(5, 5, "!")
+	e.buf.Edit(code.Edit{Start: 5, End: 5, Text: "!"})
 	if m.CanQuit() || !e.closeAsk {
 		t.Fatal("quits with changes")
 	}

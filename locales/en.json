@@ -159,6 +159,18 @@
   "editorCloseTitle": "Save changes to “{name}”?",
   "editorConflict": "The file was changed by another program after it was opened.",
   "editorContent": "Content",
+  "editorCursor": "Ln {line, number, ::group-off}, Col {column, number, ::group-off}",
+  "@editorCursor": {
+    "description": "The editor's status bar: the line and column of the caret, from 1.",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
   "editorDontSave": "Don’t Save",
   "editorIsFolder": "This is a folder",
   "editorLanguage": "Language",

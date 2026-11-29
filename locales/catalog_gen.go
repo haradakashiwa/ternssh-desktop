@@ -896,6 +896,20 @@ func (msgs Messages) EditorContent() string {
 	return Catalog.Format(msgs.locale, "editorContent", nil)
 }
 
+// EditorCursor says "Ln {line, number, ::group-off}, Col {column, number, ::group-off}"
+// in the language the app shows.
+//
+// The editor's status bar: the line and column of the caret, from 1.
+func EditorCursor(line int, column int) string { return In(i18n.Locale()).EditorCursor(line, column) }
+
+// EditorCursor says "Ln {line, number, ::group-off}, Col {column, number, ::group-off}"
+// in the language of msgs.
+//
+// The editor's status bar: the line and column of the caret, from 1.
+func (msgs Messages) EditorCursor(line int, column int) string {
+	return Catalog.Format(msgs.locale, "editorCursor", map[string]any{"line": line, "column": column})
+}
+
 // EditorDontSave says "Don’t Save"
 // in the language the app shows.
 func EditorDontSave() string { return In(i18n.Locale()).EditorDontSave() }

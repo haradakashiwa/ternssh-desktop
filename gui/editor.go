@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/egoist/mygo/ui"
+	code "github.com/egoist/mygo/ui/editor"
 
 	"ternssh-desktop/internal/sshconn"
 	"ternssh-desktop/locales"
@@ -47,9 +48,10 @@ type Editor struct {
 	fs    editorFiles
 	host  EditorHost
 
-	buf     *ui.TextBuffer
-	saved   uint64 // the version of buf last read or saved
-	crlf    bool   // the file ends its lines with CRLF, which it keeps
+	st      *code.State
+	buf     *code.Buffer // st's
+	saved   uint64       // the version of buf last read or saved
+	crlf    bool         // the file ends its lines with CRLF, which it keeps
 	modTime time.Time
 	size    int64
 
@@ -67,7 +69,9 @@ type Editor struct {
 }
 
 func newEditor(fs editorFiles, p, name, where string) *Editor {
-	return &Editor{Title: name + " — " + whereLabel(where), path: p, where: where, fs: fs, buf: ui.NewTextBuffer(""), loading: true}
+	buf := code.NewBuffer("")
+	st := &code.State{Buffer: buf, Label: locales.EditorContent()}
+	return &Editor{Title: name + " — " + whereLabel(where), path: p, where: where, fs: fs, st: st, buf: buf, loading: true}
 }
 
 func (e *Editor) update(fn func()) {
@@ -104,12 +108,18 @@ func (e *Editor) load() {
 			}
 			e.crlf = bytes.Contains(data, []byte("\r\n"))
 			text := strings.ReplaceAll(string(data), "\r\n", "\n")
-			e.buf.Set(text)
-			e.lang = detectLanguage(baseName(e.path), text)
-			e.hl.setLanguage(e.lang)
+			e.buf.Reset(text)
+			e.setLanguage(detectLanguage(baseName(e.path), text))
 			e.saved, e.modTime, e.size = e.buf.Version(), fi.ModTime(), fi.Size()
 		})
 	}()
+}
+
+// setLanguage highlights the text as lang, a lexer's name or plainText.
+func (e *Editor) setLanguage(lang string) {
+	e.lang = lang
+	e.hl.lang = lang
+	e.buf.SetLanguage(languageOf(lang))
 }
 
 // Dirty reports whether the text has changes not saved.
@@ -222,17 +232,19 @@ func (e *Editor) View(c *ui.Context) {
 		case e.err != "":
 			panelHint(c, e.err)
 		default:
-			ui.TextAreaBufferBase(c, e.buf).Grow(1).MinHeight(0).Font("monospace").FontSize(13).
-				Padding(10, 14).AutoFocus().Label(locales.EditorContent()).TextRanges(e.highlight(t.Dark)...)
+			code.View(c, e.st).Grow(1).MinHeight(0).AutoFocus()
 			ui.Box(c).Height(1).Background(hairline(c)).Shrink(0)
 			ending := "LF"
 			if e.crlf {
 				ending = "CRLF"
 			}
 			ui.Row(c).Padding(2, 12).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
+				pos := e.st.CursorPos()
+				column := utf8.RuneCountInString(e.buf.Slice(e.buf.Offset(code.Pos{Line: pos.Line}), e.st.Cursor())) + 1
+				ui.Text(c, locales.EditorCursor(pos.Line+1, column)).FontSize(11).TextColor(t.TextMuted)
 				ui.Text(c, locales.EditorStatus(e.buf.LineCount(), ending)).FontSize(11).TextColor(t.TextMuted)
 				ui.Spacer(c)
-				if e.buf.ByteLen() > highlightMax && e.lang != plainText {
+				if l := e.buf.Language(); l != nil && l.Highlighter != nil && e.buf.Len() > highlightMax {
 					ui.Text(c, locales.EditorNoHighlight()).FontSize(11).TextColor(t.TextMuted)
 				}
 				// Plain text is chosen by its localized label.
@@ -245,9 +257,8 @@ func (e *Editor) View(c *ui.Context) {
 				if chosen == options[0] {
 					chosen = plainText
 				}
-				e.lang = chosen
-				if e.lang != e.hl.lang {
-					e.hl.setLanguage(e.lang)
+				if chosen != e.lang {
+					e.setLanguage(chosen)
 				}
 			})
 		}

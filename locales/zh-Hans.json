@@ -75,6 +75,7 @@
   "editorCloseTitle": "保存对「{name}」的修改？",
   "editorConflict": "文件在打开后已被其他程序修改。",
   "editorContent": "内容",
+  "editorCursor": "第 {line, number, ::group-off} 行，第 {column, number, ::group-off} 列",
   "editorDontSave": "不保存",
   "editorIsFolder": "这是一个目录",
   "editorLanguage": "语言",

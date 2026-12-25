@@ -569,7 +569,8 @@ func (m *Model) workspace(c *ui.Context, s *siteState) {
 		}
 		ui.Box(c).Height(1).Background(hairline(c)).Shrink(0)
 		sess := s.sessions[s.current]
-		m.sessionView(c, sess)
+		sess.root().lastPane = sess
+		m.sessionView(c, s, sess)
 		m.statusBar(c, s, sess)
 	})
 }
@@ -591,19 +592,21 @@ func (m *Model) sessionTabs(c *ui.Context, s *siteState) {
 func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 	t := c.Theme()
 	ui.Row(c).Grow(1).MinWidth(0).Wrap().Padding(6).Gap(4).AlignItems(ui.Center).Children(func() {
-		closed := -1
-		for i, sess := range s.sessions {
+		var closed *session
+		cur := s.shown()
+		for _, sess := range s.tabs() {
 			tab := ui.ButtonBase(c).Key(sess.id).Height(28).Padding(0, 4, 0, 10).Gap(7).Radius(8).AlignItems(ui.Center).MaxWidth(240).Label(sess.title)
 			if tip := agentTip(sess.agent); tip != "" {
 				tab.Tooltip(tip)
 			}
-			if i == s.current {
+			on := cur != nil && cur.root() == sess
+			if on {
 				tab.Background(selected(c)).Shadow(0, 1, 4, 0, ui.RGBA(0, 0, 0, 0.10))
 			} else if tab.Hovered() {
 				tab.Background(hover(c))
 			}
-			if tab.Clicked() {
-				s.current = i
+			if tab.Clicked() && !on {
+				s.showTab(sess)
 			}
 			// A middle click closes it: pressed on it, released on it.
 			if b, ok := tab.PressedButton(); ok && b == 2 {
@@ -611,22 +614,23 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 			} else if m.middlePressed == sess.id {
 				m.middlePressed = ""
 				if tab.Hovered() {
-					closed = i
+					closed = sess
 				}
 			}
-			i := i
 			tab.ContextMenu(func(menu *ui.Menu) {
 				if menu.Item(locales.ViewReconnect()).Chosen() {
-					m.reconnect(s, i)
+					if i := s.indexOf(sess); i >= 0 {
+						m.reconnect(s, i)
+					}
 				}
 				if menu.Item(locales.Close()).Chosen() {
-					closed = i
+					closed = sess
 				}
 			})
 			tab.Children(func() {
 				agentMark(c, sess)
 				text := ui.Text(c, sess.title).FontSize(12).SingleLine().MinWidth(0).Shrink(1)
-				if i != s.current {
+				if !on {
 					text.TextColor(t.TextMuted)
 				}
 				x := ui.ButtonBase(c).Size(18, 18).Radius(5).Center().Label(locales.ViewCloseTab(sess.title))
@@ -634,13 +638,13 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 					x.Background(hover(c))
 				}
 				if x.Clicked() {
-					closed = i
+					closed = sess
 				}
 				x.Children(func() { ui.Icon(c, closeIcon).Size(10, 10).TextColor(t.TextMuted) })
 			})
 		}
-		if closed >= 0 {
-			m.closeSession(s, closed)
+		if closed != nil {
+			m.closeTab(s, closed)
 		}
 		tip := locales.ViewNewSession()
 		if key := m.shortcutLabel("newTerminal"); key != "" {

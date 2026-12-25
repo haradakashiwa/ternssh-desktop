@@ -2830,6 +2830,16 @@ func (msgs Messages) ShortcutPrevTab() string {
 	return Catalog.Format(msgs.locale, "shortcutPrevTab", nil)
 }
 
+// ShortcutSplitTerminal says "Split Terminal"
+// in the language the app shows.
+func ShortcutSplitTerminal() string { return In(i18n.Locale()).ShortcutSplitTerminal() }
+
+// ShortcutSplitTerminal says "Split Terminal"
+// in the language of msgs.
+func (msgs Messages) ShortcutSplitTerminal() string {
+	return Catalog.Format(msgs.locale, "shortcutSplitTerminal", nil)
+}
+
 // ShortcutReset says "Restore Defaults"
 // in the language the app shows.
 func ShortcutReset() string { return In(i18n.Locale()).ShortcutReset() }

@@ -1094,6 +1094,14 @@ func TestTerminalSnapshot(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	tt.Frame()
 	snapshot(t, tt, "terminal-dark")
+
+	// Split in two, the pane with the keyboard marked.
+	m.splitSession()
+	s.sessions[1].status = sshconn.StatusReady
+	time.Sleep(300 * time.Millisecond)
+	tt.Frame()
+	tt.Frame()
+	snapshot(t, tt, "terminal-split-dark")
 }
 
 func TestAddYubiKeyServer(t *testing.T) {

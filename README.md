@@ -39,7 +39,7 @@ The builds are not signed with a developer certificate: on macOS, right-click th
 ## Features
 
 - **Servers**: servers and groups on this machine or on a ternssh site, arranged by drag and drop, with changes synced both ways.
-- **Terminals**: tabs of SSH and local terminals, built on libghostty-vt.
+- **Terminals**: tabs of SSH and local terminals, built on libghostty-vt. ⌘D (Ctrl+Shift+D elsewhere) splits a tab into terminals side by side, and ⌘W closes the pane with the keyboard before the tab.
 - **YubiKey**: a server of this machine can sign in with a key in a YubiKey's PIV slot (9a by default), which never leaves the card. The dialog reads its public key for the server's authorized_keys; the PIN is kept in the keychain or typed in the terminal as it connects, and the terminal says when to touch the key.
 - **Files**: browse files over SFTP and on this machine, upload and download, and double-click to edit in an editor with syntax highlighting.
 - **Snippets**: run common commands in the terminal in one click; a site's snippets are shared with its web app.

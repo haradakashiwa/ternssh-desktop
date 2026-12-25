@@ -217,6 +217,13 @@ type session struct {
 	iface                  string      // the network interface its status shows
 
 	agent agent // the coding agent in it, as Claude Code
+
+	// parent is the session whose tab this one is a pane of, nil for one
+	// with a tab of its own (splits.go); a tab's lastPane is the pane that
+	// last had the keyboard, and splitPct is how much of the width left a
+	// pane takes.
+	parent, lastPane *session
+	splitPct         float32
 }
 
 // New returns the model of the window: the home tab, then the sites of st.
@@ -656,14 +663,14 @@ func (m *Model) closeSession(s *siteState, i int) {
 		return
 	}
 	sess := s.sessions[i]
-	closePanels(sess)
-	m.taps.remove(sess.id)
-	if sess.term != nil {
-		sess.term.Close()
-	} else if sess.conn != nil {
-		sess.conn.Close()
-	}
+	next := s.unsplit(i)
+	m.dispose(sess)
 	s.sessions = append(s.sessions[:i], s.sessions[i+1:]...)
+	if i == s.current && next != nil {
+		// The keyboard goes to the pane beside it, in its tab.
+		s.current = s.indexOf(next)
+		return
+	}
 	if s.current >= len(s.sessions) {
 		s.current = len(s.sessions) - 1
 	} else if s.current > i {
@@ -671,21 +678,29 @@ func (m *Model) closeSession(s *siteState, i int) {
 	}
 }
 
-// reconnect replaces a session that ended with a new one to its server.
+// dispose closes a session's terminal and connection.
+func (m *Model) dispose(sess *session) {
+	closePanels(sess)
+	m.taps.remove(sess.id)
+	if sess.term != nil {
+		sess.term.Close()
+	} else if sess.conn != nil {
+		sess.conn.Close()
+	}
+}
+
+// reconnect replaces a session that ended with a new one to its server,
+// in its place.
 func (m *Model) reconnect(s *siteState, i int) {
 	sess := s.sessions[i]
 	if sess.mode == Synced {
-		m.closeSession(s, i)
-		m.openSynced(s, sess.node)
-		m.moveLast(s, i)
+		m.replace(s, i, func() { m.openSynced(s, sess.node) })
 		return
 	}
 	if sess.mode == Shell {
 		for _, t := range m.store.Terminals() {
 			if t.ID == sess.localID {
-				m.closeSession(s, i)
-				m.openShell(s, t)
-				m.moveLast(s, i)
+				m.replace(s, i, func() { m.openShell(s, t) })
 				return
 			}
 		}
@@ -694,25 +709,11 @@ func (m *Model) reconnect(s *siteState, i int) {
 	}
 	for _, srv := range m.store.Servers() {
 		if srv.ID == sess.localID {
-			m.closeSession(s, i)
-			m.openLocal(s, srv)
-			m.moveLast(s, i)
+			m.replace(s, i, func() { m.openLocal(s, srv) })
 			return
 		}
 	}
 	m.notify(locales.ModelServerDeleted(sess.title))
-}
-
-// moveLast moves the last session to i, where the one it replaced was.
-func (m *Model) moveLast(s *siteState, i int) {
-	n := len(s.sessions)
-	if n == 0 || i >= n-1 {
-		return
-	}
-	last := s.sessions[n-1]
-	copy(s.sessions[i+1:], s.sessions[i:n-1])
-	s.sessions[i] = last
-	s.current = i
 }
 
 func findServer(nodes []ternssh.Node, match func(ternssh.Node) bool) (ternssh.Node, bool) {

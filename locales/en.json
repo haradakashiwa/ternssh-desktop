@@ -439,6 +439,7 @@
   "shortcutNextTab": "Next Terminal",
   "shortcutPrevSite": "Previous Site",
   "shortcutPrevTab": "Previous Terminal",
+  "shortcutSplitTerminal": "Split Terminal",
   "shortcutReset": "Restore Defaults",
   "shortcutSettingsHint": "{shortcut} opens the settings. Click a shortcut, then press the keys; Backspace clears it.",
   "shortcutToggleSidebar": "Show or Hide Sidebar",

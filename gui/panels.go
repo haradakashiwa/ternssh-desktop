@@ -10,7 +10,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/crypto/ssh"
 
@@ -126,18 +125,11 @@ func (m *Model) panelButtons(c *ui.Context, sess *session) {
 
 // sessionView is the terminal of a session, with its files and quick
 // commands below and its status beside it.
-func (m *Model) sessionView(c *ui.Context, sess *session) {
-	terminalPane := func() {
-		ui.Column(c).Key(sess.id).Fill().MinHeight(0).Children(func() {
-			if sess.term != nil {
-				v := terminal.View(c, sess.term).Fill().AutoFocus()
-				if sess.refocus {
-					v.Focus()
-					sess.refocus = false
-				}
-			}
-		})
-	}
+//
+// Split, the tab's panes show side by side, and the panels below and
+// beside are those of the pane with the keyboard.
+func (m *Model) sessionView(c *ui.Context, s *siteState, sess *session) {
+	terminalPane := func() { m.terminals(c, s, sess) }
 	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 			if sess.showBottom {

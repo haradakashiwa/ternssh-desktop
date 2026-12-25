@@ -213,7 +213,8 @@ func (m *Model) agentFinished(s *siteState, sess *session, state agentState, msg
 // seen reports whether the user sees a session: the one shown, of the tab
 // shown, in the app in front.
 func (m *Model) seen(s *siteState, sess *session) bool {
-	if m.current() != s || s.current < 0 || s.current >= len(s.sessions) || s.sessions[s.current] != sess {
+	// Every pane of the tab shown shows.
+	if m.current() != s || s.shown() == nil || s.shown().root() != sess.root() {
 		return false
 	}
 	return m.backend.Active == nil || m.backend.Active()
@@ -225,13 +226,10 @@ func (m *Model) showSession(s *siteState, sess *session) {
 	if i < 0 {
 		return
 	}
-	for j, other := range s.sessions {
-		if other == sess {
-			m.selectSite(i)
-			s.current = j
-			sess.refocus = true
-			return
-		}
+	if j := s.indexOf(sess); j >= 0 {
+		m.selectSite(i)
+		s.current = j
+		sess.refocus = true
 	}
 }
 
@@ -239,8 +237,10 @@ func (m *Model) showSession(s *siteState, sess *session) {
 // app's badge counting the sessions that ask for the user.
 func (m *Model) markSeen() {
 	if s := m.current(); s != nil && s.current >= 0 && s.current < len(s.sessions) {
-		if sess := s.sessions[s.current]; sess.agent.unread && m.seen(s, sess) {
-			sess.agent.unread = false
+		for _, sess := range s.panes(s.shown().root()) {
+			if sess.agent.unread && m.seen(s, sess) {
+				sess.agent.unread = false
+			}
 		}
 	}
 	n := 0

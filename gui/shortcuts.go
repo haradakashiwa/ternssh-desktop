@@ -26,6 +26,7 @@ type shortcutAction struct {
 // elsewhere, as Windows Terminal's.
 var shortcutActions = []shortcutAction{
 	{id: "newTerminal", label: locales.ShortcutNewTerminal, mac: "Super+T", other: "Ctrl+Shift+T", do: (*Model).newSession},
+	{id: "splitTerminal", label: locales.ShortcutSplitTerminal, mac: "Super+D", other: "Ctrl+Shift+D", do: (*Model).splitSession},
 	{id: "closeTab", label: locales.ShortcutCloseTab, mac: "Super+W", other: "Ctrl+Shift+W", do: (*Model).closeCurrentSession},
 	{id: "nextTab", label: locales.ShortcutNextTab, mac: "Shift+Super+]", other: "Ctrl+Tab", do: func(m *Model) { m.cycleSession(1) }},
 	{id: "prevTab", label: locales.ShortcutPrevTab, mac: "Shift+Super+[", other: "Ctrl+Shift+Tab", do: func(m *Model) { m.cycleSession(-1) }},
@@ -133,12 +134,21 @@ func (m *Model) closeCurrentSession() {
 // of the window, going round.
 func (m *Model) cycleSession(d int) {
 	s := m.current()
-	if s == nil || len(s.sessions) < 2 {
+	if s == nil || s.shown() == nil {
 		return
 	}
-	n := len(s.sessions)
-	s.current = ((s.current+d)%n + n) % n
-	s.sessions[s.current].refocus = true
+	tabs := s.tabs()
+	n := len(tabs)
+	if n < 2 {
+		return
+	}
+	root := s.shown().root()
+	for i, t := range tabs {
+		if t == root {
+			s.showTab(tabs[((i+d)%n+n)%n])
+			return
+		}
+	}
 }
 
 // cycleSite shows the tab of the window d after the one shown, going

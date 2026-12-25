@@ -254,6 +254,7 @@
   "shortcutNextTab": "下一个终端",
   "shortcutPrevSite": "上一个站点",
   "shortcutPrevTab": "上一个终端",
+  "shortcutSplitTerminal": "分屏",
   "shortcutReset": "恢复默认",
   "shortcutSettingsHint": "{shortcut} 打开设置。点击快捷键后按下新的组合键，按 Backspace 清除。",
   "shortcutToggleSidebar": "显示或隐藏侧边栏",

@@ -157,11 +157,11 @@ func (m *Model) webState() webState {
 		for _, q := range builtinCommands() {
 			tab.Commands = append(tab.Commands, webCommand{ID: q.ID, Label: q.Label, Command: q.Command, Builtin: true})
 		}
-		for j, sess := range s.sessions {
+		for _, sess := range s.sessions {
 			ws := webSession{
 				ID: sess.id, Key: sess.on(), Title: sess.title, Subtitle: sess.subtitle,
 				Shell: sess.mode == Shell, Status: statusName(sess.status), StatusText: sess.status.String(),
-				Err: sess.err, Shown: i == m.active && j == s.current,
+				Err: sess.err, Shown: i == m.active && s.shown() != nil && s.shown().root() == sess.root(),
 			}
 			if sess.agent.state != agentNone {
 				ws.Agent = agentTip(sess.agent)

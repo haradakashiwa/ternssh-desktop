@@ -16,6 +16,7 @@ Claude Code is still working and you have to leave? Turn on Web in the settings 
 - **The same terminal, not a copy**: the terminal in the browser is the window's own session. What you type on your phone shows on the desktop, and every line the agent prints updates both at once.
 - **Spot the agents at work**: a terminal running Claude Code is marked ✳ in its tab, and hovering shows what it is doing and whether it waits for you.
 - **Made for phones**: drag to scroll back through the output, and a bar of terminal keys (Esc, Tab, Ctrl, Alt, the arrows, ^C…) lets you approve, interrupt or browse history in one tap.
+- **One terminal per browser tab**: ⌘ or Ctrl-click (or middle-click) a terminal or server to open it in a new browser tab. Each tab's address names its terminal, so several terminals stay side by side, and a bookmark or a reload brings the same one back.
 - **Open sessions, run snippets**: your servers, groups and snippets are all there, and a terminal opened in the browser is waiting in the window when you get back.
 - **Local network or the internet**: sign in once with a username and password; an address that keeps getting it wrong is locked out. Put it behind HTTPS when it faces the internet.
 

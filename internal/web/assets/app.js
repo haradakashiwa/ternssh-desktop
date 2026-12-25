@@ -2,6 +2,10 @@
 // commands and terminals, over one WebSocket. The terminals are the
 // window's own sessions: this page shows what they show, at their size,
 // and types into them; it never resizes them, which the window does.
+//
+// Each browser tab shows a terminal of its own: the address names it
+// (#tab=…&s=…), so that several browser tabs show several terminals, and
+// a terminal or server opens in a new browser tab as a link does.
 "use strict";
 
 const T = {
@@ -16,6 +20,7 @@ const T = {
     uploading: "Pasting into the terminal", uploadingOf: "{i} of {n}", cancel: "Cancel",
     tooLarge: "{name} is larger than {max}, the most a paste takes", uploadFailed: "Could not paste: ",
     pasted: "Pasted {n} into the terminal", pastedOne: "Pasted {name} into the terminal",
+    newTab: "⌘ or Ctrl-click, or middle-click, to open in a new browser tab",
   },
   zh: {
     search: "搜索", refresh: "刷新", loading: "正在加载…", noItems: "这里还没有内容", sidebar: "显示或隐藏侧边栏",
@@ -28,6 +33,7 @@ const T = {
     uploading: "正在粘贴到终端", uploadingOf: "第 {i} 个，共 {n} 个", cancel: "取消",
     tooLarge: "{name} 超过 {max}，无法粘贴", uploadFailed: "粘贴失败：",
     pasted: "已将 {n} 个文件粘贴到终端", pastedOne: "已将 {name} 粘贴到终端",
+    newTab: "按住 ⌘ 或 Ctrl 点击，或用中键点击，在新的浏览器标签中打开",
   },
 };
 let lang = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
@@ -73,13 +79,39 @@ function icon(name, size = 16, cls = "") {
 }
 
 // What the page shows, which the window does not: the tab and terminal
-// chosen here, and the groups folded.
+// chosen here, and the groups folded. The address's tab and terminal come
+// before the ones the browser's other tabs chose last.
 const view = {
   tab: localStorage.getItem("tab") || "home",
   session: JSON.parse(localStorage.getItem("sessions") || "{}"), // by tab
   folded: new Set(JSON.parse(localStorage.getItem("folded") || "[]")),
   query: "",
+  open: null, // { tab, key }: the row the address asks to open a terminal of
 };
+readHash();
+
+// readHash takes the tab and terminal the address names: #tab=…&s=… shows
+// a terminal, #tab=…&open=… opens a new one of a sidebar's row.
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const tab = h.get("tab");
+  if (!tab) return;
+  view.tab = tab;
+  if (h.get("s")) view.session[tab] = h.get("s");
+  if (h.get("open")) view.open = { tab, key: h.get("open") };
+}
+
+// hashOf is the address of a terminal, or, with open, of a new terminal
+// of a sidebar's row.
+function hashOf(tab, session, open) {
+  const h = new URLSearchParams({ tab });
+  if (session) h.set("s", session);
+  if (open) h.set("open", open);
+  return "#" + h;
+}
+
+// apart reports whether a click asks for a new browser tab.
+const apart = (e) => e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1;
 let state = null;
 let ws = null;
 let watching = ""; // the session whose frames come
@@ -407,6 +439,13 @@ function render() {
     asked.add(tab.id);
     act("load", { tab: tab.id });
   }
+  // A new terminal the address asked for, once its tab has its rows.
+  if (view.open && (view.open.tab !== tab.id || tab.err)) view.open = null;
+  if (view.open && tab.loaded) {
+    pendingOpen = { tab: tab.id, before: new Set((tab.sessions || []).map((s) => s.id)) };
+    act("open", { tab: tab.id, key: view.open.key });
+    view.open = null;
+  }
   renderTabs(tab);
   renderTree(tab);
   const sess = pickSession(tab);
@@ -422,6 +461,13 @@ function render() {
   }
   watch(sess ? sess.id : "");
   save();
+  // The address names what this browser tab shows, unless it still waits
+  // for the terminal it opens; the title tells the browser's tabs apart.
+  if (!pendingOpen && !view.open) {
+    const h = hashOf(tab.id, sess && sess.id);
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+  document.title = sess ? `${sess.title} · ternssh` : "ternssh";
 }
 
 function renderTabs(cur) {
@@ -479,14 +525,22 @@ function renderTree(tab) {
         continue;
       }
       const r = el("div", "row");
-      r.title = it.detail || "";
+      r.title = [it.detail, t("newTab")].filter(Boolean).join("\n");
       r.append(icon(it.kind === "terminal" ? "terminal" : "server", 16, "muted"));
       const txt = el("div", "txt");
       txt.append(el("div", "name", it.name));
       if (it.detail) txt.append(el("div", "detail", it.detail));
       r.append(txt);
       if (open.has(it.key)) r.append(el("span", "open-dot"));
-      r.onclick = () => {
+      const there = () => {
+        const sess = (tab.sessions || []).find((s) => s.key === it.key);
+        return sess ? hashOf(tab.id, sess.id) : hashOf(tab.id, "", it.key);
+      };
+      r.onauxclick = (e) => {
+        if (e.button === 1) window.open(there(), "_blank");
+      };
+      r.onclick = (e) => {
+        if (apart(e)) return window.open(there(), "_blank");
         // Its terminal, when one is open; another one otherwise.
         const sess = (tab.sessions || []).find((s) => s.key === it.key);
         document.body.classList.remove("side-open");
@@ -528,20 +582,29 @@ function renderSessions(tab, cur) {
   const bar = $("sessions");
   bar.replaceChildren();
   for (const s of tab.sessions || []) {
-    const b = el("div", "stab" + (cur && s.id === cur.id ? " on" : ""));
+    // A link, so that the browser opens it in a tab of its own as it
+    // opens a link: middle-click, ⌘ or Ctrl-click, its menu, a long press.
+    const b = el("a", "stab" + (cur && s.id === cur.id ? " on" : ""));
+    b.href = hashOf(tab.id, s.id);
+    b.draggable = false;
     b.setAttribute("role", "tab");
-    b.title = [s.subtitle, s.agent, s.shown ? t("shownInApp") : ""].filter(Boolean).join("\n");
+    b.title = [s.subtitle, s.agent, s.shown ? t("shownInApp") : "", t("newTab")].filter(Boolean).join("\n");
     b.append(el("span", "dot " + s.status), el("span", "t", s.title));
     if (s.agent) b.append(el("span", "agent", "✳"));
-    const x = el("button", "x");
+    const x = el("span", "x");
+    x.setAttribute("role", "button");
     x.append(icon("close", 10));
     x.title = t("close");
     x.onclick = (e) => {
+      e.preventDefault();
       e.stopPropagation();
       act("close", { session: s.id });
     };
+    x.onauxclick = (e) => e.preventDefault();
     b.append(x);
-    b.onclick = () => {
+    b.onclick = (e) => {
+      if (apart(e)) return; // the browser opens it in a new tab
+      e.preventDefault();
       view.session[tab.id] = s.id;
       render();
     };
@@ -748,6 +811,12 @@ function filesOf(dt) {
     if (e.key === "Escape") cancelUpload();
   }, true);
 }
+
+// An address typed or pasted in this tab shows what it names.
+addEventListener("hashchange", () => {
+  readHash();
+  if (state) render();
+});
 
 $("search").addEventListener("input", (e) => {
   view.query = e.target.value;

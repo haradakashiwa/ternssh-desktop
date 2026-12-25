@@ -2028,6 +2028,16 @@ func (msgs Messages) ServerFieldKey() string {
 	return Catalog.Format(msgs.locale, "serverFieldKey", nil)
 }
 
+// ServerFieldPIN says "PIN"
+// in the language the app shows.
+func ServerFieldPIN() string { return In(i18n.Locale()).ServerFieldPIN() }
+
+// ServerFieldPIN says "PIN"
+// in the language of msgs.
+func (msgs Messages) ServerFieldPIN() string {
+	return Catalog.Format(msgs.locale, "serverFieldPIN", nil)
+}
+
 // ServerFieldPassphrase says "Passphrase"
 // in the language the app shows.
 func ServerFieldPassphrase() string { return In(i18n.Locale()).ServerFieldPassphrase() }
@@ -2046,6 +2056,26 @@ func ServerFieldPort() string { return In(i18n.Locale()).ServerFieldPort() }
 // in the language of msgs.
 func (msgs Messages) ServerFieldPort() string {
 	return Catalog.Format(msgs.locale, "serverFieldPort", nil)
+}
+
+// ServerFieldSlot says "PIV Slot"
+// in the language the app shows.
+func ServerFieldSlot() string { return In(i18n.Locale()).ServerFieldSlot() }
+
+// ServerFieldSlot says "PIV Slot"
+// in the language of msgs.
+func (msgs Messages) ServerFieldSlot() string {
+	return Catalog.Format(msgs.locale, "serverFieldSlot", nil)
+}
+
+// ServerFieldYubiKey says "YubiKey"
+// in the language the app shows.
+func ServerFieldYubiKey() string { return In(i18n.Locale()).ServerFieldYubiKey() }
+
+// ServerFieldYubiKey says "YubiKey"
+// in the language of msgs.
+func (msgs Messages) ServerFieldYubiKey() string {
+	return Catalog.Format(msgs.locale, "serverFieldYubiKey", nil)
 }
 
 // ServerHostPlaceholder says "IP or domain"
@@ -2122,6 +2152,16 @@ func (msgs Messages) ServerNoGroup() string {
 	return Catalog.Format(msgs.locale, "serverNoGroup", nil)
 }
 
+// ServerPINPlaceholder says "Leave blank to type it in the terminal when connecting"
+// in the language the app shows.
+func ServerPINPlaceholder() string { return In(i18n.Locale()).ServerPINPlaceholder() }
+
+// ServerPINPlaceholder says "Leave blank to type it in the terminal when connecting"
+// in the language of msgs.
+func (msgs Messages) ServerPINPlaceholder() string {
+	return Catalog.Format(msgs.locale, "serverPINPlaceholder", nil)
+}
+
 // ServerPassphrasePlaceholder says "Leave blank if not encrypted"
 // in the language the app shows.
 func ServerPassphrasePlaceholder() string { return In(i18n.Locale()).ServerPassphrasePlaceholder() }
@@ -2140,6 +2180,46 @@ func ServerSiteHint() string { return In(i18n.Locale()).ServerSiteHint() }
 // in the language of msgs.
 func (msgs Messages) ServerSiteHint() string {
 	return Catalog.Format(msgs.locale, "serverSiteHint", nil)
+}
+
+// ServerYubiKeyCopied says "Copied the public key"
+// in the language the app shows.
+func ServerYubiKeyCopied() string { return In(i18n.Locale()).ServerYubiKeyCopied() }
+
+// ServerYubiKeyCopied says "Copied the public key"
+// in the language of msgs.
+func (msgs Messages) ServerYubiKeyCopied() string {
+	return Catalog.Format(msgs.locale, "serverYubiKeyCopied", nil)
+}
+
+// ServerYubiKeyCopy says "Copy"
+// in the language the app shows.
+func ServerYubiKeyCopy() string { return In(i18n.Locale()).ServerYubiKeyCopy() }
+
+// ServerYubiKeyCopy says "Copy"
+// in the language of msgs.
+func (msgs Messages) ServerYubiKeyCopy() string {
+	return Catalog.Format(msgs.locale, "serverYubiKeyCopy", nil)
+}
+
+// ServerYubiKeyHint says "The private key never leaves the YubiKey: plug it in to connect, and add its public key to the server’s ~/.ssh/auth…"
+// in the language the app shows.
+func ServerYubiKeyHint() string { return In(i18n.Locale()).ServerYubiKeyHint() }
+
+// ServerYubiKeyHint says "The private key never leaves the YubiKey: plug it in to connect, and add its public key to the server’s ~/.ssh/auth…"
+// in the language of msgs.
+func (msgs Messages) ServerYubiKeyHint() string {
+	return Catalog.Format(msgs.locale, "serverYubiKeyHint", nil)
+}
+
+// ServerYubiKeyReadKey says "Read Public Key"
+// in the language the app shows.
+func ServerYubiKeyReadKey() string { return In(i18n.Locale()).ServerYubiKeyReadKey() }
+
+// ServerYubiKeyReadKey says "Read Public Key"
+// in the language of msgs.
+func (msgs Messages) ServerYubiKeyReadKey() string {
+	return Catalog.Format(msgs.locale, "serverYubiKeyReadKey", nil)
 }
 
 // SettingsAutoUpdate says "Check for updates automatically"
@@ -2750,16 +2830,6 @@ func (msgs Messages) ShortcutPrevTab() string {
 	return Catalog.Format(msgs.locale, "shortcutPrevTab", nil)
 }
 
-// ShortcutToggleSidebar says "Show or Hide Sidebar"
-// in the language the app shows.
-func ShortcutToggleSidebar() string { return In(i18n.Locale()).ShortcutToggleSidebar() }
-
-// ShortcutToggleSidebar says "Show or Hide Sidebar"
-// in the language of msgs.
-func (msgs Messages) ShortcutToggleSidebar() string {
-	return Catalog.Format(msgs.locale, "shortcutToggleSidebar", nil)
-}
-
 // ShortcutReset says "Restore Defaults"
 // in the language the app shows.
 func ShortcutReset() string { return In(i18n.Locale()).ShortcutReset() }
@@ -2780,6 +2850,16 @@ func ShortcutSettingsHint(shortcut string) string {
 // in the language of msgs.
 func (msgs Messages) ShortcutSettingsHint(shortcut string) string {
 	return Catalog.Format(msgs.locale, "shortcutSettingsHint", map[string]any{"shortcut": shortcut})
+}
+
+// ShortcutToggleSidebar says "Show or Hide Sidebar"
+// in the language the app shows.
+func ShortcutToggleSidebar() string { return In(i18n.Locale()).ShortcutToggleSidebar() }
+
+// ShortcutToggleSidebar says "Show or Hide Sidebar"
+// in the language of msgs.
+func (msgs Messages) ShortcutToggleSidebar() string {
+	return Catalog.Format(msgs.locale, "shortcutToggleSidebar", nil)
 }
 
 // SiteAccessCanceled says "Sign-in to Cloudflare Access was canceled"
@@ -3072,6 +3152,16 @@ func (msgs Messages) SshAlreadyInFolder(name string) string {
 	return Catalog.Format(msgs.locale, "sshAlreadyInFolder", map[string]any{"name": name})
 }
 
+// SshCancelled says "Cancelled"
+// in the language the app shows.
+func SshCancelled() string { return In(i18n.Locale()).SshCancelled() }
+
+// SshCancelled says "Cancelled"
+// in the language of msgs.
+func (msgs Messages) SshCancelled() string {
+	return Catalog.Format(msgs.locale, "sshCancelled", nil)
+}
+
 // SshConnectFailed says "Connection failed"
 // in the language the app shows.
 func SshConnectFailed() string { return In(i18n.Locale()).SshConnectFailed() }
@@ -3300,6 +3390,86 @@ func SshUploadFolder(name string) string { return In(i18n.Locale()).SshUploadFol
 // in the language of msgs.
 func (msgs Messages) SshUploadFolder(name string) string {
 	return Catalog.Format(msgs.locale, "sshUploadFolder", map[string]any{"name": name})
+}
+
+// SshYubiKeyBlocked says "The YubiKey’s PIN is blocked; unblock it with the PUK (ykman piv access unblock-pin)"
+// in the language the app shows.
+func SshYubiKeyBlocked() string { return In(i18n.Locale()).SshYubiKeyBlocked() }
+
+// SshYubiKeyBlocked says "The YubiKey’s PIN is blocked; unblock it with the PUK (ykman piv access unblock-pin)"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyBlocked() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyBlocked", nil)
+}
+
+// SshYubiKeyMissing says "No YubiKey found; plug it in and reconnect"
+// in the language the app shows.
+func SshYubiKeyMissing() string { return In(i18n.Locale()).SshYubiKeyMissing() }
+
+// SshYubiKeyMissing says "No YubiKey found; plug it in and reconnect"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyMissing() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyMissing", nil)
+}
+
+// SshYubiKeyNoKey says "The YubiKey has no key in PIV slot {slot}"
+// in the language the app shows.
+func SshYubiKeyNoKey(slot string) string { return In(i18n.Locale()).SshYubiKeyNoKey(slot) }
+
+// SshYubiKeyNoKey says "The YubiKey has no key in PIV slot {slot}"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyNoKey(slot string) string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyNoKey", map[string]any{"slot": slot})
+}
+
+// SshYubiKeyPIN says "YubiKey PIN:"
+// in the language the app shows.
+func SshYubiKeyPIN() string { return In(i18n.Locale()).SshYubiKeyPIN() }
+
+// SshYubiKeyPIN says "YubiKey PIN:"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyPIN() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyPIN", nil)
+}
+
+// SshYubiKeyTouch says "Touch your YubiKey…"
+// in the language the app shows.
+func SshYubiKeyTouch() string { return In(i18n.Locale()).SshYubiKeyTouch() }
+
+// SshYubiKeyTouch says "Touch your YubiKey…"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyTouch() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyTouch", nil)
+}
+
+// SshYubiKeyTouchMaybe says "Touch your YubiKey if it blinks…"
+// in the language the app shows.
+func SshYubiKeyTouchMaybe() string { return In(i18n.Locale()).SshYubiKeyTouchMaybe() }
+
+// SshYubiKeyTouchMaybe says "Touch your YubiKey if it blinks…"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyTouchMaybe() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyTouchMaybe", nil)
+}
+
+// SshYubiKeyUnavailable says "Couldn’t use the YubiKey"
+// in the language the app shows.
+func SshYubiKeyUnavailable() string { return In(i18n.Locale()).SshYubiKeyUnavailable() }
+
+// SshYubiKeyUnavailable says "Couldn’t use the YubiKey"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyUnavailable() string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyUnavailable", nil)
+}
+
+// SshYubiKeyWrongPIN says "Wrong PIN; {retries} tries left"
+// in the language the app shows.
+func SshYubiKeyWrongPIN(retries string) string { return In(i18n.Locale()).SshYubiKeyWrongPIN(retries) }
+
+// SshYubiKeyWrongPIN says "Wrong PIN; {retries} tries left"
+// in the language of msgs.
+func (msgs Messages) SshYubiKeyWrongPIN(retries string) string {
+	return Catalog.Format(msgs.locale, "sshYubiKeyWrongPIN", map[string]any{"retries": retries})
 }
 
 // StatsAllInterfaces says "All interfaces"
@@ -3910,6 +4080,16 @@ func (msgs Messages) ViewEditSite() string {
 	return Catalog.Format(msgs.locale, "viewEditSite", nil)
 }
 
+// ViewHideSidebar says "Hide Sidebar"
+// in the language the app shows.
+func ViewHideSidebar() string { return In(i18n.Locale()).ViewHideSidebar() }
+
+// ViewHideSidebar says "Hide Sidebar"
+// in the language of msgs.
+func (msgs Messages) ViewHideSidebar() string {
+	return Catalog.Format(msgs.locale, "viewHideSidebar", nil)
+}
+
 // ViewHomeEmpty says "No servers or local terminals yet. Click “Add Server or Terminal” below."
 // in the language the app shows.
 func ViewHomeEmpty() string { return In(i18n.Locale()).ViewHomeEmpty() }
@@ -4126,16 +4306,6 @@ func (msgs Messages) ViewResetHostKey() string {
 	return Catalog.Format(msgs.locale, "viewResetHostKey", nil)
 }
 
-// ViewHideSidebar says "Hide Sidebar"
-// in the language the app shows.
-func ViewHideSidebar() string { return In(i18n.Locale()).ViewHideSidebar() }
-
-// ViewHideSidebar says "Hide Sidebar"
-// in the language of msgs.
-func (msgs Messages) ViewHideSidebar() string {
-	return Catalog.Format(msgs.locale, "viewHideSidebar", nil)
-}
-
 // ViewSearch says "Search"
 // in the language the app shows.
 //
@@ -4160,16 +4330,6 @@ func ViewSearchEmpty(query string) string { return In(i18n.Locale()).ViewSearchE
 // in the language of msgs.
 func (msgs Messages) ViewSearchEmpty(query string) string {
 	return Catalog.Format(msgs.locale, "viewSearchEmpty", map[string]any{"query": query})
-}
-
-// ViewShowSidebar says "Show Sidebar"
-// in the language the app shows.
-func ViewShowSidebar() string { return In(i18n.Locale()).ViewShowSidebar() }
-
-// ViewShowSidebar says "Show Sidebar"
-// in the language of msgs.
-func (msgs Messages) ViewShowSidebar() string {
-	return Catalog.Format(msgs.locale, "viewShowSidebar", nil)
 }
 
 // ViewSettings says "Settings"
@@ -4212,6 +4372,16 @@ func ViewShellRunning() string { return In(i18n.Locale()).ViewShellRunning() }
 // The status of a local terminal whose shell runs.
 func (msgs Messages) ViewShellRunning() string {
 	return Catalog.Format(msgs.locale, "viewShellRunning", nil)
+}
+
+// ViewShowSidebar says "Show Sidebar"
+// in the language the app shows.
+func ViewShowSidebar() string { return In(i18n.Locale()).ViewShowSidebar() }
+
+// ViewShowSidebar says "Show Sidebar"
+// in the language of msgs.
+func (msgs Messages) ViewShowSidebar() string {
+	return Catalog.Format(msgs.locale, "viewShowSidebar", nil)
 }
 
 // ViewSiteEmpty says "No servers on this site yet. Click “Add Server” below."

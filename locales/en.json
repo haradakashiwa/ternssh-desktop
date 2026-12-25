@@ -323,8 +323,11 @@
   "serverFieldAuth": "Authentication",
   "serverFieldHost": "Host",
   "serverFieldKey": "Private Key",
+  "serverFieldPIN": "PIN",
   "serverFieldPassphrase": "Passphrase",
   "serverFieldPort": "Port",
+  "serverFieldSlot": "PIV Slot",
+  "serverFieldYubiKey": "YubiKey",
   "serverHostPlaceholder": "IP or domain",
   "serverImportKey": "Import from File…",
   "serverKindLabel": "Type",
@@ -335,8 +338,13 @@
   "@serverNoGroup": {
     "description": "The group picker's choice of no group."
   },
+  "serverPINPlaceholder": "Leave blank to type it in the terminal when connecting",
   "serverPassphrasePlaceholder": "Leave blank if not encrypted",
   "serverSiteHint": "The server and its credentials are saved to the site and sync to the web and your other devices. To connect, this machine gets the credentials from the site and opens SSH directly.",
+  "serverYubiKeyCopied": "Copied the public key",
+  "serverYubiKeyCopy": "Copy",
+  "serverYubiKeyHint": "The private key never leaves the YubiKey: plug it in to connect, and add its public key to the server’s ~/.ssh/authorized_keys.",
+  "serverYubiKeyReadKey": "Read Public Key",
   "settingsAutoUpdate": "Check for updates automatically",
   "@settingsAutoUpdate": {
     "description": "A check box: check GitHub for a new version once a day."
@@ -431,9 +439,9 @@
   "shortcutNextTab": "Next Terminal",
   "shortcutPrevSite": "Previous Site",
   "shortcutPrevTab": "Previous Terminal",
-  "shortcutToggleSidebar": "Show or Hide Sidebar",
   "shortcutReset": "Restore Defaults",
   "shortcutSettingsHint": "{shortcut} opens the settings. Click a shortcut, then press the keys; Backspace clears it.",
+  "shortcutToggleSidebar": "Show or Hide Sidebar",
   "siteAccessCanceled": "Sign-in to Cloudflare Access was canceled",
   "siteAccessHint": "Without a service token, choose None: the site’s Cloudflare Access sign-in opens in a window when it asks. A service token needs no sign-in: create one in Zero Trust and allow it in the application’s policy (Service Auth).",
   "siteAccessRequired": "The site is behind Cloudflare Access; sign in to reach it",
@@ -468,6 +476,7 @@
   "siteTooOld": "The site’s version is too old to provide server credentials; update ternssh",
   "siteUnreachable": "Couldn’t connect to the site",
   "sshAlreadyInFolder": "{name} is already in this folder",
+  "sshCancelled": "Cancelled",
   "sshConnectFailed": "Connection failed",
   "sshConnecting": "Connecting from this machine to {user}@{addr}…",
   "sshConnectionClosed": "Connection closed",
@@ -493,6 +502,14 @@
   "sshStatusFailed": "Failed",
   "sshTooLarge": "The file is too large",
   "sshUploadFolder": "{name} is a folder; only files can be uploaded",
+  "sshYubiKeyBlocked": "The YubiKey’s PIN is blocked; unblock it with the PUK (ykman piv access unblock-pin)",
+  "sshYubiKeyMissing": "No YubiKey found; plug it in and reconnect",
+  "sshYubiKeyNoKey": "The YubiKey has no key in PIV slot {slot}",
+  "sshYubiKeyPIN": "YubiKey PIN:",
+  "sshYubiKeyTouch": "Touch your YubiKey…",
+  "sshYubiKeyTouchMaybe": "Touch your YubiKey if it blinks…",
+  "sshYubiKeyUnavailable": "Couldn’t use the YubiKey",
+  "sshYubiKeyWrongPIN": "Wrong PIN; {retries} tries left",
   "statsAllInterfaces": "All interfaces",
   "statsChart": "Network Traffic",
   "@statsChart": {
@@ -628,6 +645,7 @@
   "viewDeleteTerminalTitle": "Delete the terminal “{name}”?",
   "viewDeletedFromSite": "Deleted {name} from the site",
   "viewEditSite": "Edit Site…",
+  "viewHideSidebar": "Hide Sidebar",
   "viewHomeEmpty": "No servers or local terminals yet. Click “Add Server or Terminal” below.",
   "viewHostKeyReset": "Reset the host key of {name}; it will be recorded on the next connection",
   "viewLoading": "Loading…",
@@ -657,13 +675,11 @@
     "description": "The button that opens a local terminal again after its shell ended."
   },
   "viewResetHostKey": "Reset Host Key",
-  "viewHideSidebar": "Hide Sidebar",
   "viewSearch": "Search",
   "@viewSearch": {
     "description": "Placeholder of the field at the top of the sidebar that filters its servers, terminals and groups."
   },
   "viewSearchEmpty": "Nothing matches “{query}”",
-  "viewShowSidebar": "Show Sidebar",
   "viewSettings": "Settings",
   "@viewSettings": {
     "description": "The button in the title bar that opens the settings."
@@ -676,6 +692,7 @@
   "@viewShellRunning": {
     "description": "The status of a local terminal whose shell runs."
   },
+  "viewShowSidebar": "Show Sidebar",
   "viewSiteEmpty": "No servers on this site yet. Click “Add Server” below.",
   "viewSyncHint": "To sync servers across devices, click + at the top to add a ternssh site",
   "viewTerminalShortcut": "Select a server and press {shortcut} to open a terminal",

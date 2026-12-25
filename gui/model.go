@@ -452,7 +452,12 @@ func (m *Model) openLocal(s *siteState, srv store.Server) {
 			m.update(func() { s.local = m.store.Servers() })
 		},
 	}
-	if srv.AuthType != "private_key" {
+	switch srv.AuthType {
+	case "yubikey":
+		opts.Password, opts.PrivateKey, opts.Passphrase = "", "", ""
+		opts.YubiKey = &sshconn.YubiKey{Slot: srv.Slot, PIN: cred.PIN}
+	case "private_key":
+	default:
 		opts.PrivateKey, opts.Passphrase = "", ""
 	}
 	m.open(s, &session{

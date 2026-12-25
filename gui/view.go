@@ -753,7 +753,7 @@ func (m *Model) editSynced(s *siteState, node ternssh.Node) {
 	f.editing, f.origAuth = node.ID, node.AuthType
 	f.name, f.host, f.port, f.username = node.Name, node.Host, fmt.Sprint(node.Port), node.Username
 	if node.AuthType == "private_key" {
-		f.authType = 1
+		f.authType = authKey
 	}
 	if node.GroupID != nil {
 		f.group = groupPath(s, *node.GroupID)
@@ -770,9 +770,13 @@ func (m *Model) editTerminal(s *siteState, term store.Terminal) {
 func (m *Model) editLocal(s *siteState, srv store.Server) {
 	m.openServerForm(s)
 	f := &m.serverForm
-	f.editing, f.group = srv.ID, groupPath(s, srv.GroupID)
+	f.editing, f.origAuth, f.group = srv.ID, srv.AuthType, groupPath(s, srv.GroupID)
 	f.name, f.host, f.port, f.username = srv.Name, srv.Host, fmt.Sprint(srv.Port), srv.Username
-	if srv.AuthType == "private_key" {
-		f.authType = 1
+	switch srv.AuthType {
+	case "private_key":
+		f.authType = authKey
+	case "yubikey":
+		f.authType = authYubiKey
+		f.slot = max(0, slices.Index(sshconn.YubiKeySlots, srv.Slot))
 	}
 }

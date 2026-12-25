@@ -1095,3 +1095,69 @@ func TestTerminalSnapshot(t *testing.T) {
 	tt.Frame()
 	snapshot(t, tt, "terminal-dark")
 }
+
+func TestAddYubiKeyServer(t *testing.T) {
+	m, st := testModel(t)
+	withSites(t, m, st)
+	var dialed sshconn.LocalOptions
+	m.backend.Dial = func(o sshconn.LocalOptions, _ sshconn.Events) Conn {
+		dialed = o
+		return &fakeConn{}
+	}
+	m.active = 0
+	tt := ui.NewTester(m.View, 1100, 820)
+	if err := tt.Click("添加服务器或终端"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tt.Click("YubiKey"); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"PIV 槽位", "9a", "PIN", "读取公钥"} {
+		if !tt.HasText(want) {
+			t.Errorf("no %q in %q", want, tt.Texts())
+		}
+	}
+	f := &m.serverForm
+	f.name, f.host, f.slot = "堡垒机", "10.1.1.2", 1
+	snapshot(t, tt, "add-server-yubikey")
+	if err := tt.Click("添加"); err != nil {
+		t.Fatal(err)
+	}
+	if m.serverFormOpen || f.err != "" {
+		t.Fatalf("the dialog stays open: %q", f.err)
+	}
+	servers := st.Servers()
+	srv := servers[len(servers)-1]
+	if srv.AuthType != "yubikey" || srv.Slot != "9c" {
+		t.Fatalf("server %+v", srv)
+	}
+	if cred, err := st.ServerCredential(srv.ID); err != nil || cred != (store.Credential{}) {
+		t.Errorf("credential %+v, %v", cred, err)
+	}
+
+	// Edited, it keeps its PIN unless another is typed.
+	m.editLocal(m.sites[0], srv)
+	if f.authType != authYubiKey || f.slot != 1 {
+		t.Fatalf("form auth %d slot %d", f.authType, f.slot)
+	}
+	f.pin = "123456"
+	m.saveServer()
+	m.editLocal(m.sites[0], st.Servers()[len(servers)-1])
+	m.saveServer()
+	if cred, _ := st.ServerCredential(srv.ID); cred.PIN != "123456" {
+		t.Errorf("PIN %q", cred.PIN)
+	}
+
+	m.openLocal(m.sites[0], st.Servers()[len(servers)-1])
+	if dialed.YubiKey == nil || dialed.YubiKey.Slot != "9c" || dialed.YubiKey.PIN != "123456" || dialed.Password != "" {
+		t.Errorf("dialed %+v %+v", dialed, dialed.YubiKey)
+	}
+
+	// A site keeps no YubiKey.
+	m.active = 1
+	m.openServerForm(m.sites[1])
+	tt.Frame()
+	if tt.HasText("YubiKey") {
+		t.Errorf("a site's dialog offers a YubiKey: %q", tt.Texts())
+	}
+}

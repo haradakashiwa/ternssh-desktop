@@ -11,6 +11,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"ternssh-desktop/internal/sshconn"
 	"ternssh-desktop/internal/store"
 	"ternssh-desktop/internal/ternssh"
 	"ternssh-desktop/locales"
@@ -221,14 +222,26 @@ type serverForm struct {
 	host     string
 	port     string
 	username string
-	authType int // 0 password, 1 private key
+	authType int // authPassword, authKey or authYubiKey
 	password string
 	key      string
 	pass     string // the private key's passphrase
+	slot     int    // of sshconn.YubiKeySlots
+	pin      string // the YubiKey's
+	pubKey   string // the YubiKey's public key, once read
+	reading  bool   // the YubiKey's public key is being read
 	group    string
 	busy     bool
 	err      string
 }
+
+// How a server signs in (serverForm.authType). A site keeps no YubiKey,
+// which only this machine's servers use.
+const (
+	authPassword = iota
+	authKey
+	authYubiKey
+)
 
 // What the home tab's dialog adds.
 const (
@@ -362,15 +375,22 @@ func (m *Model) serverDialog(c *ui.Context) {
 			})
 			ui.Field(c, locales.DialogFieldUsername(), func() { ui.TextInput(c, &f.username) })
 			ui.Field(c, locales.ServerFieldAuth(), func() {
-				ui.Segmented(c, &f.authType, locales.DialogFieldPassword(), locales.ServerFieldKey()).Label(locales.ServerFieldAuth())
+				choices := []string{locales.DialogFieldPassword(), locales.ServerFieldKey()}
+				if home {
+					choices = append(choices, locales.ServerFieldYubiKey())
+				}
+				ui.Segmented(c, &f.authType, choices...).Label(locales.ServerFieldAuth())
 			})
 			keep := ""
 			if f.editing != "" {
 				keep = locales.DialogKeepBlank()
 			}
-			if f.authType == 0 {
+			switch f.authType {
+			case authPassword:
 				ui.Field(c, locales.DialogFieldPassword(), func() { ui.TextInput(c, &f.password).Password().Placeholder(keep) })
-			} else {
+			case authYubiKey:
+				m.yubiKeyFields(c, f)
+			default:
 				ui.Field(c, locales.ServerFieldKey(), func() {
 					ui.Column(c).Gap(6).Children(func() {
 						ui.TextArea(c, &f.key).Lines(4, 6).Font("monospace").FontSize(11).
@@ -393,6 +413,56 @@ func (m *Model) serverDialog(c *ui.Context) {
 		dialogButtons(c, f.busy, addOrSave(f.editing == ""),
 			func() { m.serverFormOpen = false }, m.saveServer)
 	})
+}
+
+// yubiKeyFields are the form's fields of a key in a YubiKey: its slot, its
+// PIN if kept, and its public key, read from the card to copy into the
+// server's authorized_keys.
+func (m *Model) yubiKeyFields(c *ui.Context, f *serverForm) {
+	t := c.Theme()
+	ui.Field(c, locales.ServerFieldSlot(), func() {
+		if ui.Segmented(c, &f.slot, sshconn.YubiKeySlots...).Label(locales.ServerFieldSlot()).Changed() {
+			f.pubKey = ""
+		}
+	})
+	pin := locales.ServerPINPlaceholder()
+	if f.editing != "" && f.origAuth == "yubikey" {
+		pin = locales.DialogKeepBlank()
+	}
+	ui.Field(c, locales.ServerFieldPIN(), func() { ui.TextInput(c, &f.pin).Password().Placeholder(pin) })
+	ui.Column(c).Gap(6).Children(func() {
+		ui.Text(c, locales.ServerYubiKeyHint()).FontSize(11).TextColor(t.TextMuted)
+		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+			if ui.Button(c, locales.ServerYubiKeyReadKey()).Disabled(f.reading).Clicked() {
+				m.readYubiKey(f)
+			}
+			if f.pubKey != "" && ui.Button(c, locales.ServerYubiKeyCopy()).Clicked() {
+				c.WriteClipboard(f.pubKey)
+				m.notify(locales.ServerYubiKeyCopied())
+			}
+		})
+		if f.pubKey != "" {
+			ui.Text(c, f.pubKey).Font("monospace").FontSize(11).Selectable()
+		}
+	})
+}
+
+// readYubiKey reads the public key in the form's slot of the YubiKey
+// plugged in.
+func (m *Model) readYubiKey(f *serverForm) {
+	slot := sshconn.YubiKeySlots[f.slot]
+	f.reading, f.err = true, ""
+	go func() {
+		key, err := sshconn.YubiKeyPublicKey(slot)
+		m.update(func() {
+			f.reading = false
+			if err != nil {
+				f.err = err.Error()
+				return
+			}
+			f.pubKey = key
+		})
+	}()
 }
 
 func (m *Model) importKey(f *serverForm) {
@@ -493,8 +563,11 @@ func (m *Model) saveServer() {
 	port, perr := strconv.Atoi(strings.TrimSpace(f.port))
 	authType := "password"
 	credential := f.password
-	if f.authType == 1 {
+	switch f.authType {
+	case authKey:
 		authType, credential = "private_key", strings.TrimSpace(f.key)
+	case authYubiKey:
+		authType, credential = "yubikey", ""
 	}
 	switch {
 	case name == "":
@@ -505,8 +578,8 @@ func (m *Model) saveServer() {
 		f.err = locales.ServerErrPort()
 	case user == "":
 		f.err = locales.DialogErrUsername()
-	case credential == "" && f.editing == "":
-		f.err = credentialMissing(f.authType == 1)
+	case credential == "" && f.editing == "" && authType != "yubikey":
+		f.err = credentialMissing(f.authType == authKey)
 	default:
 		f.err = ""
 	}
@@ -516,6 +589,9 @@ func (m *Model) saveServer() {
 
 	if s.home() {
 		srv := store.Server{ID: f.editing, Name: name, Host: host, Port: port, Username: user, AuthType: authType, GroupID: f.groupID()}
+		if authType == "yubikey" {
+			srv.Slot = sshconn.YubiKeySlots[f.slot]
+		}
 		if srv.ID == "" {
 			srv.ID = store.NewID()
 		} else {
@@ -526,18 +602,26 @@ func (m *Model) saveServer() {
 			}
 		}
 		var cred *store.Credential
-		if credential != "" {
+		switch {
+		case authType == "yubikey":
+			// The PIN typed, or the one kept; no password or key stays.
+			if f.pin != "" || f.origAuth != "yubikey" {
+				cred = &store.Credential{PIN: f.pin}
+			}
+		case credential != "":
 			cred = &store.Credential{}
 			if authType == "private_key" {
 				cred.PrivateKey, cred.Passphrase = credential, f.pass
 			} else {
 				cred.Password = credential
 			}
-		} else if old, err := m.store.ServerCredential(srv.ID); err == nil {
-			// The kind of credential changed without a new one.
-			if (authType == "private_key") != (old.PrivateKey != "") {
-				f.err = credentialMissing(f.authType == 1)
-				return
+		default:
+			if old, err := m.store.ServerCredential(srv.ID); err == nil {
+				// The kind of credential changed without a new one.
+				if (authType == "private_key") != (old.PrivateKey != "") || f.origAuth == "yubikey" {
+					f.err = credentialMissing(f.authType == authKey)
+					return
+				}
 			}
 		}
 		if err := m.store.PutServer(srv, cred); err != nil {
@@ -558,7 +642,7 @@ func (m *Model) saveServer() {
 	var save func(context.Context) (string, error)
 	if editing != "" {
 		if credential == "" && authType != f.origAuth {
-			f.err = credentialMissing(f.authType == 1)
+			f.err = credentialMissing(f.authType == authKey)
 			return
 		}
 		u := ternssh.ServerUpdate{Name: name, Host: host, Port: port, Username: user, AuthType: authType, GroupID: groupID}

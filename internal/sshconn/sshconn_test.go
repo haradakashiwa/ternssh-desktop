@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/rsa"
 	"errors"
 	"fmt"
 	"io"
@@ -21,6 +22,9 @@ import (
 	"github.com/pkg/sftp"
 
 	"golang.org/x/crypto/ssh"
+
+	"ternssh-desktop/internal/piv"
+	"ternssh-desktop/locales"
 )
 
 // readUntil reads conn until its output holds want.
@@ -367,4 +371,86 @@ func TestResolve(t *testing.T) {
 	if l2.Status() != StatusError {
 		t.Errorf("status %v", l2.Status())
 	}
+}
+
+func TestReadSecret(t *testing.T) {
+	l := &Local{stream: newStream(Events{})}
+	got := make(chan string, 1)
+	go func() {
+		s, err := l.readSecret("PIN:")
+		if err != nil {
+			s = "error: " + err.Error()
+		}
+		got <- s
+	}()
+	readUntil(t, l, "PIN: ")
+	for _, typed := range []string{"12", "\x1b[I", "x\x7f", "34", "\x1b[A", "56\r"} {
+		l.Write([]byte(typed))
+	}
+	if s := <-got; s != "123456" {
+		t.Errorf("read %q", s)
+	}
+
+	go func() {
+		_, err := l.readSecret("PIN:")
+		got <- fmt.Sprint(err)
+	}()
+	readUntil(t, l, "PIN: ")
+	l.Write([]byte("99\x03"))
+	if s := <-got; s != locales.SshCancelled() {
+		t.Errorf("cancelled with %q", s)
+	}
+}
+
+func TestYubiKeyMissing(t *testing.T) {
+	cards, err := piv.Cards()
+	if err != nil || len(cards) > 0 {
+		t.Skip("a smart card is plugged in, or PC/SC is unavailable:", cards, err)
+	}
+	l := DialLocal(LocalOptions{Host: "127.0.0.1", Port: 1, Username: "u", YubiKey: &YubiKey{}}, Events{})
+	readUntil(t, l, locales.SshYubiKeyMissing())
+	if _, err := YubiKeyPublicKey("9a"); err == nil || err.Error() != locales.SshYubiKeyMissing() {
+		t.Errorf("public key: %v", err)
+	}
+}
+
+// A key that asks for a touch still signs RSA as servers take it now:
+// rsa-sha2-256/512, not ssh-rsa's SHA-1.
+func TestTouchSigner(t *testing.T) {
+	key, _ := rsa.GenerateKey(rand.Reader, 2048)
+	l := &Local{stream: newStream(Events{})}
+	signer, err := ssh.NewSignerFromSigner(&touchSigner{Signer: key, l: l, known: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hostKey, _ := ssh.NewSignerFromKey(key)
+	cfg := &ssh.ServerConfig{
+		PublicKeyAuthAlgorithms: []string{ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSASHA512},
+		PublicKeyCallback: func(_ ssh.ConnMetadata, k ssh.PublicKey) (*ssh.Permissions, error) {
+			if bytes.Equal(k.Marshal(), signer.PublicKey().Marshal()) {
+				return nil, nil
+			}
+			return nil, errors.New("denied")
+		},
+	}
+	cfg.AddHostKey(hostKey)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		if c, err := ln.Accept(); err == nil {
+			ssh.NewServerConn(c, cfg)
+		}
+	}()
+	conn, err := ssh.Dial("tcp", ln.Addr().String(), &ssh.ClientConfig{
+		User: "u", Auth: []ssh.AuthMethod{ssh.PublicKeys(signer)}, HostKeyCallback: ssh.InsecureIgnoreHostKey(),
+		Timeout: 10 * time.Second,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	readUntil(t, l, locales.SshYubiKeyTouch())
 }

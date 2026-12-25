@@ -20,10 +20,11 @@ type LocalOptions struct {
 	Port     int
 	Username string
 	// Password, or PrivateKey (PEM or OpenSSH) with its Passphrase when
-	// it is encrypted.
+	// it is encrypted, or a key in a YubiKey.
 	Password   string
 	PrivateKey string
 	Passphrase string
+	YubiKey    *YubiKey
 	// HostKey is the SHA-256 fingerprint of the server's key seen before,
 	// empty the first time. A server showing another key is refused.
 	HostKey string
@@ -45,6 +46,15 @@ type Local struct {
 	session *ssh.Session
 	stdin   interface{ Write([]byte) (int, error) }
 	size    [2]int
+	// asking is the secret typed in the terminal while it connects, as a
+	// PIN, until Enter.
+	asking *secret
+}
+
+// secret is what is typed at a prompt of the connection's own.
+type secret struct {
+	typed []rune
+	done  chan error // nil for Enter
 }
 
 // DialLocal connects to the server. It returns at once: the connection is
@@ -55,7 +65,17 @@ func DialLocal(opts LocalOptions, events Events) *Local {
 	return l
 }
 
-func (l *Local) authMethods() ([]ssh.AuthMethod, error) {
+// authMethods are how the connection signs in; done, when not nil, is
+// called once it signed in or failed to.
+func (l *Local) authMethods() (auth []ssh.AuthMethod, done func(), err error) {
+	if l.opts.YubiKey != nil {
+		return l.yubiKeyAuth()
+	}
+	auth, err = l.passwordOrKey()
+	return auth, nil, err
+}
+
+func (l *Local) passwordOrKey() ([]ssh.AuthMethod, error) {
 	if l.opts.PrivateKey != "" {
 		var signer ssh.Signer
 		var err error
@@ -119,7 +139,10 @@ func (l *Local) run() {
 	addr := net.JoinHostPort(l.opts.Host, strconv.Itoa(l.opts.Port))
 	l.notice(locales.SshConnecting(l.opts.Username, addr))
 
-	auth, err := l.authMethods()
+	auth, done, err := l.authMethods()
+	if l.ctx.Err() != nil {
+		return
+	}
 	if err != nil {
 		l.fail(err)
 		return
@@ -130,6 +153,9 @@ func (l *Local) run() {
 		HostKeyCallback: l.hostKey,
 		Timeout:         15 * time.Second,
 	})
+	if done != nil {
+		done()
+	}
 	if err != nil {
 		l.fail(fmt.Errorf("%s: %w", locales.SshConnectFailed(), err))
 		return
@@ -215,15 +241,75 @@ func (l *Local) Client() *ssh.Client {
 	return l.client
 }
 
-// Write sends what is typed to the shell.
+// Write sends what is typed to the shell, or before it starts, to the
+// connection's prompt.
 func (l *Local) Write(p []byte) (int, error) {
 	l.mu.Lock()
-	stdin := l.stdin
+	stdin, asking := l.stdin, l.asking
+	if stdin == nil && asking != nil {
+		l.typeSecret(asking, p)
+	}
 	l.mu.Unlock()
 	if stdin == nil {
 		return len(p), nil
 	}
 	return stdin.Write(p)
+}
+
+// typeSecret takes what is typed at a prompt, as a password prompt does:
+// nothing shows, Backspace and Ctrl+U erase, Enter answers and Ctrl+C
+// gives up. Keys that are escape sequences, and what the terminal answers
+// a program, are not typed. l.mu is held.
+func (l *Local) typeSecret(s *secret, p []byte) {
+	if len(p) > 0 && p[0] == 0x1b {
+		return
+	}
+	for _, r := range string(p) {
+		switch r {
+		case '\r', '\n':
+			l.asking = nil
+			s.done <- nil
+			return
+		case 0x03:
+			l.asking = nil
+			s.done <- errors.New(locales.SshCancelled())
+			return
+		case 0x7f, 0x08:
+			if len(s.typed) > 0 {
+				s.typed = s.typed[:len(s.typed)-1]
+			}
+		case 0x15:
+			s.typed = s.typed[:0]
+		default:
+			if r >= 0x20 {
+				s.typed = append(s.typed, r)
+			}
+		}
+	}
+}
+
+// readSecret asks for a secret in the terminal, as a PIN.
+func (l *Local) readSecret(prompt string) (string, error) {
+	s := &secret{done: make(chan error, 1)}
+	l.mu.Lock()
+	l.asking = s
+	l.mu.Unlock()
+	l.output([]byte(prompt + " "))
+	select {
+	case err := <-s.done:
+		l.output([]byte("\r\n"))
+		if err != nil {
+			return "", err
+		}
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		return string(s.typed), nil
+	case <-l.ctx.Done():
+		l.mu.Lock()
+		l.asking = nil
+		l.mu.Unlock()
+		return "", l.ctx.Err()
+	}
 }
 
 // Resize changes the size of the server's pseudo-terminal.

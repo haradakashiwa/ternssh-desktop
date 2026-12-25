@@ -43,10 +43,12 @@ type Server struct {
 	Host     string `json:"host"`
 	Port     int    `json:"port"`
 	Username string `json:"username"`
-	AuthType string `json:"authType"` // "password" or "private_key"
-	HostKey  string `json:"hostKey,omitempty"`
-	GroupID  string `json:"groupId,omitempty"`
-	Sort     int    `json:"sort,omitempty"` // its place among what is in its group
+	AuthType string `json:"authType"` // "password", "private_key" or "yubikey"
+	// Slot is the PIV slot of the YubiKey's key, as "9a", for "yubikey".
+	Slot    string `json:"slot,omitempty"`
+	HostKey string `json:"hostKey,omitempty"`
+	GroupID string `json:"groupId,omitempty"`
+	Sort    int    `json:"sort,omitempty"` // its place among what is in its group
 }
 
 // Group is a group of the 本机 tab, of servers, terminals and groups.
@@ -72,6 +74,8 @@ type Credential struct {
 	Password   string `json:"password,omitempty"`
 	PrivateKey string `json:"privateKey,omitempty"`
 	Passphrase string `json:"passphrase,omitempty"`
+	// PIN is the YubiKey's, when it is kept.
+	PIN string `json:"pin,omitempty"`
 }
 
 // Secrets is where secrets go: mygo.Secrets in the app.

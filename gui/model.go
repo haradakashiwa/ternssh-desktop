@@ -507,12 +507,19 @@ func (m *Model) open(s *siteState, sess *session, dial func(sshconn.Events) Conn
 			m.notify(locales.ModelTerminalCreateFailed(err.Error()))
 			return
 		}
-		sess.term = term
-		sess.tap.setTerminal(term)
-		m.taps.put(sess.id, sess.tap)
+		m.attachTerminal(sess, term)
 	}
 	s.sessions = append(s.sessions, sess)
 	s.current = len(s.sessions) - 1
+}
+
+func (m *Model) attachTerminal(sess *session, term *terminal.Terminal) {
+	if ratio := m.store.Settings().MinimumContrast; contrastIndex(ratio) != 0 {
+		term.SetMinimumContrast(ratio)
+	}
+	sess.term = term
+	sess.tap.setTerminal(term)
+	m.taps.put(sess.id, sess.tap)
 }
 
 // openShell opens a local terminal.
@@ -548,9 +555,7 @@ func (m *Model) openShell(s *siteState, t store.Terminal) {
 			m.notify(locales.ModelTerminalOpenFailed(err.Error()))
 			return
 		}
-		sess.term = term
-		sess.tap.setTerminal(term)
-		m.taps.put(sess.id, sess.tap)
+		m.attachTerminal(sess, term)
 	}
 	s.sessions = append(s.sessions, sess)
 	s.current = len(s.sessions) - 1

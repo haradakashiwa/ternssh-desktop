@@ -3,6 +3,7 @@ package gui
 import (
 	"errors"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -22,6 +23,7 @@ type settingsForm struct {
 	err         string
 	closeAction int // 0 keeps the app in the tray, 1 quits
 	language    int // of languages
+	contrast    int
 	target      int // of commandTargets
 	webPort     string
 	webUser     string
@@ -42,6 +44,22 @@ const hotkeyID = "hotkey"
 // the system's.
 var languages = []string{"", "en", "zh-Hans"}
 
+var contrastRatios = []float32{0, 3, 4.5, 7}
+
+func contrastIndex(ratio float32) int {
+	return max(0, slices.Index(contrastRatios, ratio))
+}
+
+func (m *Model) applyMinimumContrast(ratio float32) {
+	for _, site := range m.sites {
+		for _, sess := range site.sessions {
+			if sess.term != nil {
+				sess.term.SetMinimumContrast(ratio)
+			}
+		}
+	}
+}
+
 // commandTargets are where a quick command clicked may be sent.
 var commandTargets = []string{store.CommandTargetCurrent, store.CommandTargetAll, store.CommandTargetAsk}
 
@@ -58,6 +76,7 @@ func languageLabels() []string {
 func (m *Model) OpenSettings() {
 	m.settings = settingsForm{}
 	st := m.store.Settings()
+	m.settings.contrast = contrastIndex(st.MinimumContrast)
 	m.settings.webPort = strconv.Itoa(webPort(st.Web))
 	m.settings.webUser = st.Web.Username
 	if st.QuitOnClose {
@@ -136,6 +155,12 @@ func (m *Model) generalSettings(c *ui.Context) {
 		ui.Field(c, locales.SettingsLanguage(), func() {
 			choose(c, &f.language, locales.SettingsLanguage(), languageLabels())
 		})
+		ui.Field(c, locales.SettingsMinimumContrast(), func() {
+			choose(c, &f.contrast, locales.SettingsMinimumContrast(), []string{
+				locales.SettingsContrastOff(), locales.SettingsContrastModerate(),
+				locales.SettingsContrastStandard(), locales.SettingsContrastEnhanced(),
+			})
+		})
 		ui.Field(c, locales.SettingsCommandTarget(), func() {
 			ui.Column(c).Gap(6).Children(func() {
 				choose(c, &f.target, locales.SettingsCommandTarget(), commandTargetLabels())
@@ -146,13 +171,21 @@ func (m *Model) generalSettings(c *ui.Context) {
 		m.updateField(c)
 	})
 	errorText(c, f.err)
-	if st := m.store.Settings(); st.QuitOnClose != (f.closeAction == 1) || st.Language != languages[f.language] ||
+	st := m.store.Settings()
+	contrastChanged := contrastIndex(st.MinimumContrast) != f.contrast
+	if contrastChanged || st.QuitOnClose != (f.closeAction == 1) || st.Language != languages[f.language] ||
 		st.CommandTarget != commandTargets[f.target] {
 		changed := st.Language != languages[f.language]
 		st.QuitOnClose, st.Language = f.closeAction == 1, languages[f.language]
 		st.CommandTarget = commandTargets[f.target]
+		if contrastChanged {
+			st.MinimumContrast = contrastRatios[f.contrast]
+		}
 		if err := m.store.SetSettings(st); err != nil {
 			f.err = locales.SettingsErrSave(err.Error())
+		}
+		if contrastChanged {
+			m.applyMinimumContrast(st.MinimumContrast)
 		}
 		if changed && m.backend.SetLanguage != nil {
 			m.backend.SetLanguage(st.Language)

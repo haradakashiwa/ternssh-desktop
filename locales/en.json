@@ -358,6 +358,10 @@
   "settingsCommandTargetAsk": "Ask Each Time",
   "settingsCommandTargetCurrent": "Current Session",
   "settingsCommandTargetHint": "All sessions are the connected terminals of every tab. Right-click a quick command to choose for it alone.",
+  "settingsContrastOff": "Off",
+  "settingsContrastModerate": "Moderate (3.0)",
+  "settingsContrastStandard": "Standard (4.5)",
+  "settingsContrastEnhanced": "Enhanced (7.0)",
   "settingsErrSave": "Couldn’t save: {error}",
   "settingsGeneral": "General",
   "settingsHotkey": "Show/Hide Hotkey",
@@ -373,6 +377,7 @@
   "@settingsLanguageSystem": {
     "description": "Settings: follow the system's language."
   },
+  "settingsMinimumContrast": "Terminal Minimum Contrast",
   "settingsMinimizeToMenuBar": "Minimize to Menu Bar",
   "@settingsMinimizeToMenuBar": {
     "description": "macOS."

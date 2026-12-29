@@ -2300,6 +2300,46 @@ func (msgs Messages) SettingsCommandTargetHint() string {
 	return Catalog.Format(msgs.locale, "settingsCommandTargetHint", nil)
 }
 
+// SettingsContrastOff says "Off"
+// in the language the app shows.
+func SettingsContrastOff() string { return In(i18n.Locale()).SettingsContrastOff() }
+
+// SettingsContrastOff says "Off"
+// in the language of msgs.
+func (msgs Messages) SettingsContrastOff() string {
+	return Catalog.Format(msgs.locale, "settingsContrastOff", nil)
+}
+
+// SettingsContrastModerate says "Moderate (3.0)"
+// in the language the app shows.
+func SettingsContrastModerate() string { return In(i18n.Locale()).SettingsContrastModerate() }
+
+// SettingsContrastModerate says "Moderate (3.0)"
+// in the language of msgs.
+func (msgs Messages) SettingsContrastModerate() string {
+	return Catalog.Format(msgs.locale, "settingsContrastModerate", nil)
+}
+
+// SettingsContrastStandard says "Standard (4.5)"
+// in the language the app shows.
+func SettingsContrastStandard() string { return In(i18n.Locale()).SettingsContrastStandard() }
+
+// SettingsContrastStandard says "Standard (4.5)"
+// in the language of msgs.
+func (msgs Messages) SettingsContrastStandard() string {
+	return Catalog.Format(msgs.locale, "settingsContrastStandard", nil)
+}
+
+// SettingsContrastEnhanced says "Enhanced (7.0)"
+// in the language the app shows.
+func SettingsContrastEnhanced() string { return In(i18n.Locale()).SettingsContrastEnhanced() }
+
+// SettingsContrastEnhanced says "Enhanced (7.0)"
+// in the language of msgs.
+func (msgs Messages) SettingsContrastEnhanced() string {
+	return Catalog.Format(msgs.locale, "settingsContrastEnhanced", nil)
+}
+
 // SettingsErrSave says "Couldn’t save: {error}"
 // in the language the app shows.
 func SettingsErrSave(error string) string { return In(i18n.Locale()).SettingsErrSave(error) }
@@ -2370,6 +2410,16 @@ func SettingsLanguageSystem() string { return In(i18n.Locale()).SettingsLanguage
 // Settings: follow the system's language.
 func (msgs Messages) SettingsLanguageSystem() string {
 	return Catalog.Format(msgs.locale, "settingsLanguageSystem", nil)
+}
+
+// SettingsMinimumContrast says "Terminal Minimum Contrast"
+// in the language the app shows.
+func SettingsMinimumContrast() string { return In(i18n.Locale()).SettingsMinimumContrast() }
+
+// SettingsMinimumContrast says "Terminal Minimum Contrast"
+// in the language of msgs.
+func (msgs Messages) SettingsMinimumContrast() string {
+	return Catalog.Format(msgs.locale, "settingsMinimumContrast", nil)
 }
 
 // SettingsMinimizeToMenuBar says "Minimize to Menu Bar"

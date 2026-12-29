@@ -46,6 +46,7 @@ func (m *Model) View(c *ui.Context) {
 	m.siteDialog(c)
 	m.serverDialog(c)
 	m.groupDialog(c)
+	m.renameTabDialog(c)
 	m.promptDialog(c)
 	m.commandDialog(c)
 	m.commandAskDialog(c)
@@ -595,10 +596,14 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 		var closed *session
 		cur := s.shown()
 		for _, sess := range s.tabs() {
-			tab := ui.ButtonBase(c).Key(sess.id).Height(28).Padding(0, 4, 0, 10).Gap(7).Radius(8).AlignItems(ui.Center).MaxWidth(240).Label(sess.title)
-			if tip := agentTip(sess.agent); tip != "" {
-				tab.Tooltip(tip)
+			title := sess.tabTitle()
+			tab := ui.ButtonBase(c).Key(sess.id).Height(28).Padding(0, 4, 0, 10).Gap(7).Radius(8).AlignItems(ui.Center).MaxWidth(240).Label(title)
+			tip := title
+			if info := agentTip(sess.agent); info != "" {
+				tip += "\n" + info
 			}
+			tab.Tooltip(tip).Drag(draggedTab{s, sess})
+			tabDrop(c, s, tab, sess)
 			on := cur != nil && cur.root() == sess
 			if on {
 				tab.Background(selected(c)).Shadow(0, 1, 4, 0, ui.RGBA(0, 0, 0, 0.10))
@@ -618,6 +623,9 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 				}
 			}
 			tab.ContextMenu(func(menu *ui.Menu) {
+				if menu.Item(locales.ViewRenameTabMenu()).Chosen() {
+					m.renameTabTarget, m.renameTabName, m.renameTabOpen = sess, title, true
+				}
 				if menu.Item(locales.ViewReconnect()).Chosen() {
 					if i := s.indexOf(sess); i >= 0 {
 						m.reconnect(s, i)
@@ -629,11 +637,11 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 			})
 			tab.Children(func() {
 				agentMark(c, sess)
-				text := ui.Text(c, sess.title).FontSize(12).SingleLine().MinWidth(0).Shrink(1)
+				text := ui.Text(c, title).FontSize(12).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 				if !on {
 					text.TextColor(t.TextMuted)
 				}
-				x := ui.ButtonBase(c).Size(18, 18).Radius(5).Center().Label(locales.ViewCloseTab(sess.title))
+				x := ui.ButtonBase(c).Size(18, 18).Radius(5).Center().Label(locales.ViewCloseTab(title))
 				if x.Hovered() {
 					x.Background(hover(c))
 				}
@@ -653,6 +661,36 @@ func (m *Model) tabStrip(c *ui.Context, s *siteState) {
 		if iconButton(c, plusIcon, locales.ViewNewSession()).Tooltip(tip).Clicked() {
 			m.newSession()
 		}
+	})
+}
+
+type draggedTab struct {
+	site *siteState
+	root *session
+}
+
+func tabDrop(c *ui.Context, s *siteState, tab ui.Element, target *session) {
+	d, over := ui.DragOver[draggedTab](tab)
+	drop, released := ui.Drop[draggedTab](tab)
+	if released {
+		d = drop
+	}
+	if (!over && !released) || d.site != s || d.root == target {
+		return
+	}
+	x, _, _ := tab.PointerPosition()
+	after := x >= tab.Bounds().W/2
+	if released {
+		s.moveTab(d.root, target, after)
+		return
+	}
+	accent := c.Theme().Accent
+	tab.DrawOver(func(p *ui.Painter, r ui.Rect) {
+		x := r.X
+		if after {
+			x += r.W - 2
+		}
+		p.Fill(ui.Rect{X: x, Y: r.Y + 2, W: 2, H: r.H - 4}, accent, 1)
 	})
 }
 

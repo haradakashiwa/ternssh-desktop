@@ -149,6 +149,10 @@ type Model struct {
 
 	editors map[string]*Editor // the editors' windows open, by session and file
 
+	renameTabOpen   bool
+	renameTabTarget *session
+	renameTabName   string
+
 	middlePressed string // the session whose tab the middle button presses
 
 	toast     string
@@ -197,6 +201,7 @@ func (s *siteState) home() bool { return s.site.ID == "" }
 type session struct {
 	id       string
 	title    string
+	tabName  string // 仅在当前桌面标签中显示
 	subtitle string
 	mode     Mode
 	node     ternssh.Node // the server, when Synced

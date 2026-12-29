@@ -4252,6 +4252,36 @@ func (msgs Messages) ViewRefreshFromSite() string {
 	return Catalog.Format(msgs.locale, "viewRefreshFromSite", nil)
 }
 
+// ViewRenameTabHint says "Clear the name to restore the default."
+// in the language the app shows.
+func ViewRenameTabHint() string { return In(i18n.Locale()).ViewRenameTabHint() }
+
+// ViewRenameTabHint says "Clear the name to restore the default."
+// in the language of msgs.
+func (msgs Messages) ViewRenameTabHint() string {
+	return Catalog.Format(msgs.locale, "viewRenameTabHint", nil)
+}
+
+// ViewRenameTabMenu says "Rename…"
+// in the language the app shows.
+func ViewRenameTabMenu() string { return In(i18n.Locale()).ViewRenameTabMenu() }
+
+// ViewRenameTabMenu says "Rename…"
+// in the language of msgs.
+func (msgs Messages) ViewRenameTabMenu() string {
+	return Catalog.Format(msgs.locale, "viewRenameTabMenu", nil)
+}
+
+// ViewRenameTabTitle says "Rename Tab"
+// in the language the app shows.
+func ViewRenameTabTitle() string { return In(i18n.Locale()).ViewRenameTabTitle() }
+
+// ViewRenameTabTitle says "Rename Tab"
+// in the language of msgs.
+func (msgs Messages) ViewRenameTabTitle() string {
+	return Catalog.Format(msgs.locale, "viewRenameTabTitle", nil)
+}
+
 // ViewRemove says "Remove"
 // in the language the app shows.
 func ViewRemove() string { return In(i18n.Locale()).ViewRemove() }

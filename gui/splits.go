@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"slices"
+
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 )
@@ -59,6 +61,41 @@ func (s *siteState) shown() *session {
 		return s.sessions[s.current]
 	}
 	return nil
+}
+
+func (sess *session) tabTitle() string {
+	if sess.tabName != "" {
+		return sess.tabName
+	}
+	return sess.title
+}
+
+// 分屏在列表中连续排列。按会话对象恢复当前面板，避免移动后键盘输入落到其他终端。
+func (s *siteState) moveTab(from, to *session, after bool) {
+	if from == to || from == nil || to == nil || from.parent != nil || to.parent != nil {
+		return
+	}
+	start, at := s.indexOf(from), s.indexOf(to)
+	if start < 0 || at < 0 {
+		return
+	}
+	if after {
+		at += len(s.panes(to))
+	}
+	panes := s.panes(from)
+	if at > start {
+		at -= len(panes)
+	}
+	if at == start {
+		return
+	}
+	current := s.shown()
+	s.sessions = slices.Delete(s.sessions, start, start+len(panes))
+	s.sessions = slices.Insert(s.sessions, at, panes...)
+	s.current = s.indexOf(current)
+	if current != nil {
+		current.refocus = true
+	}
 }
 
 // showTab shows the tab of root, on the pane that last had the keyboard.
@@ -132,6 +169,7 @@ func (s *siteState) unsplit(i int) *session {
 	if sess.parent == nil {
 		root := rest[0]
 		root.parent, root.lastPane = nil, sess.lastPane
+		root.tabName = sess.tabName
 		for _, p := range rest[1:] {
 			p.parent = root
 		}
@@ -152,6 +190,7 @@ func (m *Model) replace(s *siteState, i int, open func()) bool {
 	old, fresh := s.sessions[i], s.sessions[n]
 	s.sessions = s.sessions[:n]
 	s.sessions[i] = fresh
+	fresh.tabName = old.tabName
 	fresh.parent, fresh.lastPane, fresh.splitPct = old.parent, old.lastPane, old.splitPct
 	for _, p := range s.sessions {
 		if p.parent == old {

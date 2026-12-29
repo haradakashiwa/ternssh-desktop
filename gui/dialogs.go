@@ -58,6 +58,34 @@ func dialogButtons(c *ui.Context, busy bool, primary string, cancel func(), subm
 	})
 }
 
+func (m *Model) renameTabDialog(c *ui.Context) {
+	if !m.renameTabOpen {
+		m.renameTabTarget = nil
+		return
+	}
+	target, site := m.renameTabTarget, m.current()
+	if site == nil || site.indexOf(target) < 0 {
+		m.renameTabOpen = false
+		m.renameTabTarget = nil
+		return
+	}
+	dialog(c, &m.renameTabOpen, 380, func() {
+		dialogTitle(c, locales.ViewRenameTabTitle(), locales.ViewRenameTabHint())
+		save := func() {
+			target.tabName = strings.TrimSpace(m.renameTabName)
+			m.renameTabOpen = false
+		}
+		ui.Form(c, func() {
+			ui.Field(c, locales.DialogFieldName(), func() {
+				if ui.TextInput(c, &m.renameTabName).Placeholder(target.title).AutoFocus().Submitted() {
+					save()
+				}
+			})
+		})
+		dialogButtons(c, false, locales.Rename(), func() { m.renameTabOpen = false }, save)
+	})
+}
+
 func errorText(c *ui.Context, err string) {
 	if err != "" {
 		ui.Text(c, err).FontSize(12).TextColor(c.Theme().Danger)

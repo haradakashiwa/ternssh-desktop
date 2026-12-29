@@ -10,6 +10,33 @@ import (
 	"ternssh-desktop/internal/store"
 )
 
+func TestAppearance(t *testing.T) {
+	m, st := testModel(t)
+	var applied []string
+	m.backend.SetAppearance = func(source string) { applied = append(applied, source) }
+	m.OpenSettings()
+	tt := ui.NewTester(m.View, 1100, 700)
+	tt.Frame()
+	if !tt.HasText("外观") || m.settings.appearance != 0 || len(applied) != 0 {
+		t.Fatal("expected system appearance by default")
+	}
+	for i, source := range []string{"dark", "light", ""} {
+		m.settings.appearance = appearanceIndex(source)
+		tt.Frame()
+		tt.Frame()
+		if got := st.Settings().Appearance; got != source || len(applied) != i+1 || applied[i] != source {
+			t.Fatalf("want %q, saved %q, applied %v", source, got, applied)
+		}
+		m.OpenSettings()
+		if appearances[m.settings.appearance] != source {
+			t.Fatalf("appearance lost on reopen: %q", source)
+		}
+	}
+	if appearanceIndex("unknown") != 0 {
+		t.Fatal("expected unknown appearance to follow system")
+	}
+}
+
 func TestSettings(t *testing.T) {
 	m, st := testModel(t)
 	var registered []string

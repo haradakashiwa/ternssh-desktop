@@ -85,7 +85,8 @@ type Backend struct {
 	SetHotkey func(acc string) error
 	// SetLanguage makes the app show the language of tag, as "en", or
 	// the system's for "".
-	SetLanguage func(tag string)
+	SetLanguage   func(tag string)
+	SetAppearance func(source string)
 	// OpenURL opens a web address in the browser; nil for none.
 	OpenURL func(url string) error
 	// AccessLogin opens a window where the user signs in to the

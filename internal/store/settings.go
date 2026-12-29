@@ -14,7 +14,8 @@ type Settings struct {
 	QuitOnClose bool `json:"quitOnClose,omitempty"`
 	// Language is the language the app shows, as "en" or "zh-Hans";
 	// empty to follow the system's.
-	Language string `json:"language,omitempty"`
+	Language   string `json:"language,omitempty"`
+	Appearance string `json:"appearance,omitempty"` // 空值跟随系统，另可选 light 或 dark
 	// CommandTarget is where a quick command clicked is sent:
 	// CommandTargetCurrent, CommandTargetAll or CommandTargetAsk.
 	CommandTarget string `json:"commandTarget,omitempty"`

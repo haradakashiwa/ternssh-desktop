@@ -20,6 +20,29 @@ func TestOldHistoriesRemoved(t *testing.T) {
 	}
 }
 
+func TestMinimumContrastPersistence(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	st, err := Open(path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ratio := range []float32{3, 4.5, 7, 0} {
+		settings := st.Settings()
+		settings.MinimumContrast = ratio
+		if err := st.SetSettings(settings); err != nil {
+			t.Fatal(err)
+		}
+		st, err = Open(path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := st.Settings().MinimumContrast; got != ratio {
+			t.Fatalf("reopened minimum contrast %v, want %v", got, ratio)
+		}
+
+	}
+}
+
 func TestGroups(t *testing.T) {
 	st, _ := Open(filepath.Join(t.TempDir(), "config.json"), nil)
 	st.PutGroup(Group{ID: "a", Name: "生产"})

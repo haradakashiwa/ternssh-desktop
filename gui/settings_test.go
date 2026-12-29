@@ -10,6 +10,35 @@ import (
 	"ternssh-desktop/internal/store"
 )
 
+func TestMinimumContrast(t *testing.T) {
+	m, st := testModel(t)
+	tt := ui.NewTester(m.View, 1100, 700)
+	if err := tt.Click("设置"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("终端最低对比度") || m.settings.contrast != 0 {
+		t.Fatal("expected minimum contrast off by default")
+	}
+	current := "关闭"
+	for i, label := range []string{"适中（3.0）", "标准（4.5）", "增强（7.0）", "关闭"} {
+		if err := tt.Click(current); err != nil {
+			t.Fatal(err)
+		}
+		if err := tt.Click(label); err != nil {
+			t.Fatal(err)
+		}
+		tt.Frame()
+		want := []float32{3, 4.5, 7, 0}[i]
+		if got := st.Settings().MinimumContrast; got != want {
+			t.Fatalf("minimum contrast: got %v, want %v", got, want)
+		}
+		current = label
+	}
+	if contrastIndex(42) != 0 {
+		t.Fatal("unknown contrast should be off")
+	}
+}
+
 func TestSettings(t *testing.T) {
 	m, st := testModel(t)
 	var registered []string

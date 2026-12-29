@@ -2222,6 +2222,46 @@ func (msgs Messages) ServerYubiKeyReadKey() string {
 	return Catalog.Format(msgs.locale, "serverYubiKeyReadKey", nil)
 }
 
+// SettingsAppearance says "Appearance"
+// in the language the app shows.
+func SettingsAppearance() string { return In(i18n.Locale()).SettingsAppearance() }
+
+// SettingsAppearance says "Appearance"
+// in the language of msgs.
+func (msgs Messages) SettingsAppearance() string {
+	return Catalog.Format(msgs.locale, "settingsAppearance", nil)
+}
+
+// SettingsAppearanceDark says "Always Dark"
+// in the language the app shows.
+func SettingsAppearanceDark() string { return In(i18n.Locale()).SettingsAppearanceDark() }
+
+// SettingsAppearanceDark says "Always Dark"
+// in the language of msgs.
+func (msgs Messages) SettingsAppearanceDark() string {
+	return Catalog.Format(msgs.locale, "settingsAppearanceDark", nil)
+}
+
+// SettingsAppearanceLight says "Always Light"
+// in the language the app shows.
+func SettingsAppearanceLight() string { return In(i18n.Locale()).SettingsAppearanceLight() }
+
+// SettingsAppearanceLight says "Always Light"
+// in the language of msgs.
+func (msgs Messages) SettingsAppearanceLight() string {
+	return Catalog.Format(msgs.locale, "settingsAppearanceLight", nil)
+}
+
+// SettingsAppearanceSystem says "Follow System"
+// in the language the app shows.
+func SettingsAppearanceSystem() string { return In(i18n.Locale()).SettingsAppearanceSystem() }
+
+// SettingsAppearanceSystem says "Follow System"
+// in the language of msgs.
+func (msgs Messages) SettingsAppearanceSystem() string {
+	return Catalog.Format(msgs.locale, "settingsAppearanceSystem", nil)
+}
+
 // SettingsAutoUpdate says "Check for updates automatically"
 // in the language the app shows.
 //

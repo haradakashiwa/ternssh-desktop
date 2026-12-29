@@ -33,6 +33,15 @@ import (
 //go:embed resources/tray.png
 var trayIcon []byte
 
+func setAppearance(source string) {
+	switch theme := mygo.ThemeSource(source); theme {
+	case mygo.ThemeLight, mygo.ThemeDark:
+		mygo.Theme.SetSource(theme)
+	default:
+		mygo.Theme.SetSource(mygo.ThemeSystem)
+	}
+}
+
 func main() {
 	mygo.App.SetName("ternssh")
 	if !mygo.App.RequestSingleInstanceLock() {
@@ -48,8 +57,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// The language chosen in the settings, or the system's.
-	mygo.App.SetLocale(st.Settings().Language)
+	settings := st.Settings()
+	mygo.App.SetLocale(settings.Language)
+	setAppearance(settings.Appearance)
 
 	// New versions come from the releases on GitHub (updates in
 	// mygo.json): checked in the background once a day, and installed
@@ -175,10 +185,11 @@ func main() {
 				}
 				return paths[0], err
 			},
-			SetLanguage: mygo.App.SetLocale,
-			OpenURL:     mygo.Shell.OpenExternal,
-			AccessLogin: accessLogin,
-			Version:     mygo.App.Version(),
+			SetLanguage:   mygo.App.SetLocale,
+			SetAppearance: setAppearance,
+			OpenURL:       mygo.Shell.OpenExternal,
+			AccessLogin:   accessLogin,
+			Version:       mygo.App.Version(),
 			Updates: &gui.Updates{
 				Check:        updater.CheckForUpdates,
 				Automatic:    updater.AutomaticChecks,

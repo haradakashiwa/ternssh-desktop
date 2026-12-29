@@ -22,6 +22,7 @@ type settingsForm struct {
 	err         string
 	closeAction int // 0 keeps the app in the tray, 1 quits
 	language    int // of languages
+	appearance  int
 	target      int // of commandTargets
 	webPort     string
 	webUser     string
@@ -42,6 +43,17 @@ const hotkeyID = "hotkey"
 // the system's.
 var languages = []string{"", "en", "zh-Hans"}
 
+var appearances = []string{"", "light", "dark"}
+
+func appearanceIndex(source string) int {
+	for i, value := range appearances {
+		if source == value {
+			return i
+		}
+	}
+	return 0
+}
+
 // commandTargets are where a quick command clicked may be sent.
 var commandTargets = []string{store.CommandTargetCurrent, store.CommandTargetAll, store.CommandTargetAsk}
 
@@ -58,6 +70,7 @@ func languageLabels() []string {
 func (m *Model) OpenSettings() {
 	m.settings = settingsForm{}
 	st := m.store.Settings()
+	m.settings.appearance = appearanceIndex(st.Appearance)
 	m.settings.webPort = strconv.Itoa(webPort(st.Web))
 	m.settings.webUser = st.Web.Username
 	if st.QuitOnClose {
@@ -136,6 +149,11 @@ func (m *Model) generalSettings(c *ui.Context) {
 		ui.Field(c, locales.SettingsLanguage(), func() {
 			choose(c, &f.language, locales.SettingsLanguage(), languageLabels())
 		})
+		ui.Field(c, locales.SettingsAppearance(), func() {
+			choose(c, &f.appearance, locales.SettingsAppearance(), []string{
+				locales.SettingsAppearanceSystem(), locales.SettingsAppearanceLight(), locales.SettingsAppearanceDark(),
+			})
+		})
 		ui.Field(c, locales.SettingsCommandTarget(), func() {
 			ui.Column(c).Gap(6).Children(func() {
 				choose(c, &f.target, locales.SettingsCommandTarget(), commandTargetLabels())
@@ -146,13 +164,21 @@ func (m *Model) generalSettings(c *ui.Context) {
 		m.updateField(c)
 	})
 	errorText(c, f.err)
-	if st := m.store.Settings(); st.QuitOnClose != (f.closeAction == 1) || st.Language != languages[f.language] ||
+	st := m.store.Settings()
+	appearanceChanged := appearanceIndex(st.Appearance) != f.appearance
+	if appearanceChanged || st.QuitOnClose != (f.closeAction == 1) || st.Language != languages[f.language] ||
 		st.CommandTarget != commandTargets[f.target] {
 		changed := st.Language != languages[f.language]
 		st.QuitOnClose, st.Language = f.closeAction == 1, languages[f.language]
 		st.CommandTarget = commandTargets[f.target]
+		if appearanceChanged {
+			st.Appearance = appearances[f.appearance]
+		}
 		if err := m.store.SetSettings(st); err != nil {
 			f.err = locales.SettingsErrSave(err.Error())
+		}
+		if appearanceChanged && m.backend.SetAppearance != nil {
+			m.backend.SetAppearance(st.Appearance)
 		}
 		if changed && m.backend.SetLanguage != nil {
 			m.backend.SetLanguage(st.Language)

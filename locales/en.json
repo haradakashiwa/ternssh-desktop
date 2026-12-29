@@ -345,6 +345,10 @@
   "serverYubiKeyCopy": "Copy",
   "serverYubiKeyHint": "The private key never leaves the YubiKey: plug it in to connect, and add its public key to the server’s ~/.ssh/authorized_keys.",
   "serverYubiKeyReadKey": "Read Public Key",
+  "settingsAppearance": "Appearance",
+  "settingsAppearanceDark": "Always Dark",
+  "settingsAppearanceLight": "Always Light",
+  "settingsAppearanceSystem": "Follow System",
   "settingsAutoUpdate": "Check for updates automatically",
   "@settingsAutoUpdate": {
     "description": "A check box: check GitHub for a new version once a day."

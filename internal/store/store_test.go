@@ -20,6 +20,28 @@ func TestOldHistoriesRemoved(t *testing.T) {
 	}
 }
 
+func TestAppearancePersistence(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	st, err := Open(path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{"dark", "light", ""} {
+		settings := st.Settings()
+		settings.Appearance = source
+		if err := st.SetSettings(settings); err != nil {
+			t.Fatal(err)
+		}
+		st, err = Open(path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := st.Settings().Appearance; got != source {
+			t.Fatalf("reopened appearance %q, want %q", got, source)
+		}
+	}
+}
+
 func TestGroups(t *testing.T) {
 	st, _ := Open(filepath.Join(t.TempDir(), "config.json"), nil)
 	st.PutGroup(Group{ID: "a", Name: "生产"})
